@@ -15,14 +15,14 @@
 <link rel="alternate" hreflang="zh-CN" href="https://liudi159.github.io/real2sim2real-architecture/">
 <link rel="alternate" hreflang="en" href="https://liudi159.github.io/real2sim2real-architecture/en/">
 <link rel="icon" href="./mark.svg" type="image/svg+xml">
-<link href="./paper.css?v=4" rel="stylesheet">
-<script defer src="./paper.js?v=4"></script>
+<link href="./paper.css?v=5" rel="stylesheet">
+<script defer src="./paper.js?v=5"></script>
 </head>
 <body id="top">
 <header><div class="mast">
 <a class="brand" href="#top"><svg viewBox="0 0 28 28" width="24" height="24" fill="none" aria-hidden="true"><path d="M2 4H24L14 14H24L14 24H3L13 14H3Z" stroke="currentColor" stroke-width="2.4"/></svg>Real2Sim2Real</a>
 <nav aria-label="主导航">
-<details class="menu"><summary>文章目录<svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 7l6 6 6-6"/></svg></summary><div><a href="#overview"><span>00</span>系统总览</a><a href="#architecture"><span>01</span>Agent 与 Harness</a><a href="#scene"><span>02</span>场景与本体</a><a href="#policy"><span>03</span>策略与沙盒</a><a href="#physics"><span>04</span>物理求解与优化</a><a href="#rendering"><span>05</span>渲染与数据</a><a href="#feedback"><span>06</span>验收与部署</a></div></details>
+<details class="menu"><summary>文章目录<svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 7l6 6 6-6"/></svg></summary><div><a href="#overview"><span>00</span>系统总览</a><a href="#architecture"><span>01</span>Agent 与 Harness</a><a href="#scene"><span>02</span>场景与本体</a><a href="#policy"><span>03</span>四种策略模式</a><a href="#physics"><span>04</span>物理求解与优化</a><a href="#rendering"><span>05</span>渲染与数据</a><a href="#feedback"><span>06</span>验收与部署</a></div></details>
 <a class="lng" href="en/" hreflang="en">English</a>
 <a href="https://github.com/liudi159/real2sim2real-architecture" class="repository" aria-label="GitHub">GitHub <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5 15L15 5M5 5h10v10"/></svg></a>
 </nav></div></header>
@@ -41,7 +41,7 @@
     </div>
     <div class="art"><a class="plate" href="./figures/overview.svg?v=4" data-label="系统总览" aria-label="查看大图 系统总览"><picture><source media="(max-width:740px)" srcset="./figures/overview-mobile.svg?v=4"><img width="1440" height="737" src="./figures/overview.svg?v=4" alt="系统总览 — 蓝色区域展示物理层怎样连接场景和策略。图中轮廓用于说明数据流，实机部署须另行验收。" fetchpriority="high"></picture></a><a class="physics-jump" href="#physics" aria-label="查看物理求解与优化"></a></div>
 
-    <figcaption>蓝色区域展示物理层怎样连接场景和策略。图中轮廓用于说明数据流，实机部署须另行验收。 <a href="#physics">物理求解与优化 ↓</a>　<a href="#policy">策略与沙盒 ↓</a></figcaption></figure>
+    <figcaption>蓝色区域展示物理层怎样连接场景和策略。图中轮廓用于说明数据流，实机部署须另行验收。 <a href="#physics">物理求解与优化 ↓</a>　<a href="#policy">四种策略模式 ↓</a></figcaption></figure>
 <figure id="fig-1" class="atlas">
     <div class="legend"><span class="fig-name"><i>FIG. 01B</i>执行细节</span><div class="views" hidden><button type="button" data-figure="0" aria-pressed="false" aria-controls="fig-0">系统总览</button><button type="button" data-figure="1" aria-pressed="true" aria-controls="fig-1">执行细节</button></div>
       <span class="use" hidden>点选阶段或策略查看细节</span>
@@ -50,10 +50,10 @@
     </div>
     <div class="art"><a class="plate" href="./figures/system.svg?v=4" data-label="执行细节" aria-label="查看大图 执行细节"><picture><source media="(max-width:740px)" srcset="./figures/vertical.svg?v=4"><img width="1450" height="783" src="./figures/system.svg?v=4" alt="执行细节 — 黑线表示数据依赖，蓝线表示调用与控制，红色虚线把开发反馈送回 Coding Agent。执行图保留 20 条主依赖，完整的 42 条见图 02。" fetchpriority="high"></picture></a></div>
     <div id="reading" hidden aria-live="polite"><b></b><p></p><a></a><button type="button" aria-label="关闭详情">×</button></div>
-    <figcaption>黑线表示数据依赖，蓝线表示调用与控制，红色虚线把开发反馈送回 Coding Agent。执行图保留 20 条主依赖，完整的 42 条见图 02。 <a href="#fig-2">查看依赖矩阵 ↓</a>　<a href="#policy">查看策略选择 ↓</a></figcaption></figure>
+    <figcaption>黑线表示数据依赖，蓝线表示调用与控制，红色虚线把开发反馈送回 Coding Agent。执行图保留 20 条主依赖，完整的 42 条见图 02。 <a href="#fig-2">查看依赖矩阵 ↓</a>　<a href="#policy">四种策略模式 ↓</a></figcaption></figure>
 </section>
 <div class="columns">
-<aside><nav aria-label="索引"><div>章节目录</div><a href="#overview"><span>00</span>系统总览</a><a href="#architecture"><span>01</span>Agent 与 Harness</a><a href="#scene"><span>02</span>场景与本体</a><a href="#policy"><span>03</span>策略与沙盒</a><a href="#physics"><span>04</span>物理求解与优化</a><a href="#rendering"><span>05</span>渲染与数据</a><a href="#feedback"><span>06</span>验收与部署</a></nav></aside>
+<aside><nav aria-label="索引"><div>章节目录</div><a href="#overview"><span>00</span>系统总览</a><a href="#architecture"><span>01</span>Agent 与 Harness</a><a href="#scene"><span>02</span>场景与本体</a><a href="#policy"><span>03</span>四种策略模式</a><a href="#physics"><span>04</span>物理求解与优化</a><a href="#rendering"><span>05</span>渲染与数据</a><a href="#feedback"><span>06</span>验收与部署</a></nav></aside>
 <article><section id="architecture"><h2><span>01</span>Agent 与 Harness 如何协作</h2><p>系统里有两条相互关联的路径。<strong>数据流</strong>从带时间戳的视频开始，逐步形成场景、动作约束和仿真轨迹。<strong>控制流</strong>由 Coding Agent 和 Harness 共同管理，决定下一步调用哪个模块、哪些结果可以复用，以及何时必须停下来补充证据。</p><h3>Coding Agent 提出修改，Harness 负责复验</h3><p>Agent 读取目标、约束、可用工具和上次运行的记录，提出场景配置、物理参数或策略代码的修改。Harness 接收带版本的请求，按依赖调用已注册的模块，保存输入、实现版本和结果清单。这样，更换语言模型时，原有的运行接口和验收规则仍然适用。</p><h3>一次执行有哪些依赖</h3><p>基础管线按顺序执行 16 个阶段，分为 7 组。<a href="#fig-1">执行图</a>中并排的分支表示数据依赖。例如，环境重建读取原始观测、深度和掩码。执行图只画了后两条输入，因为它们都来自原始观测。下图保留了全部 42 条直接依赖。</p><figure id="fig-2" class="inset">
     <div class="legend"><span class="fig-name"><i>FIG. 02</i>阶段依赖矩阵</span>
 
@@ -75,26 +75,13 @@
     </div>
     <div class="art"><a class="plate" href="./figures/registration.svg?v=4" data-label="相机到世界坐标的两条路径" aria-label="查看大图 相机到世界坐标的两条路径"><picture><img width="960" height="366" src="./figures/registration.svg?v=4" alt="相机到世界坐标的两条路径 — T(A ← B) 把 B 坐标系的点变换到 A。腕部相机需要曝光时刻的关节角 q(t)，法兰到相机的安装关系由手眼标定确定。" loading="lazy"></picture></a></div>
 
-    <figcaption>T(A ← B) 把 B 坐标系的点变换到 A。腕部相机需要曝光时刻的关节角 q(t)，法兰到相机的安装关系由手眼标定确定。 </figcaption></figure><h3>观测与尺度</h3><p>观测模块保留原始帧号、有效画幅与时间戳。它结合目标描述、分割轮廓和相对背景的运动来关联同一物体。画面裁剪或缩放后，需要同步变换相机内参。深度缺失、遮挡和身份冲突分别记录，避免把缺测当作静止。</p><h3>资产选择与场景装配</h3><table><thead><tr><th scope="col">输入条件</th><th scope="col">建模路径</th><th scope="col">进入求解前的检查</th></tr></thead><tbody><tr><th scope="row">已有 CAD</th><td>复用零件、层级和装配关系</td><td>文件版本、长度单位、原点、关节轴与行程</td></tr><tr><th scope="row">缺少 CAD</th><td>规则几何按尺寸拟合，复杂表面按多视角重建</td><td>公制尺度、可见轮廓、接触面与支撑关系</td></tr><tr><th scope="row">可变形物体</th><td>按形变类型选择可用的柔性模型</td><td>网格质量、材料来源、边界条件与稳定性</td></tr><tr><th scope="row">静态背景</th><td>分开表示视觉背景与可碰撞结构</td><td>相机投影、遮挡、支撑高度与碰撞边界</td></tr></tbody></table><h3>从示范动作到机器人目标</h3><p>系统先保留物体相对运动、末端目标和接触时段，再依据本体模型求解关节动作。固定相机通过外参关联工位，腕部相机还要串联手眼变换和随关节变化的法兰位姿。更换本体后，需要重新检查基座位置、工具中心点、关节可达范围与自碰撞。</p></section><section id="policy"><h2><span>03</span>从控制程序到沙盒执行</h2><p>策略在每个控制周期读取可用观测，输出动作或技能。控制接口负责处理坐标、单位和限位，物理求解器推进状态。环境可以为评分记录更完整的接触与几何信息。策略能读取哪些信号，由观测接口单独规定。</p><h3>Code as Policy 如何生成可执行程序</h3><p>这里有两种不同的决策。<strong>Coding Agent</strong> 在试次之间提出改动。<strong>Code as Policy</strong> 把动作决策写进可执行程序，在每个控制周期用状态与参考轨迹计算指令。<strong>Agent as Policy</strong> 则在执行中根据新观测选择下一项技能，并在监测到异常时选择恢复动作。</p><p>以释放前出现偏移为例。只有工位与接触模型都通过检查，迁移分支才会尝试改控制程序。它从限定的运动原语中组合候选，比较不同的对齐方法和末端补偿量。开发集上，候选与基线使用成对的初始条件。入选程序固定版本和内容摘要后，再独立复跑完整轨迹。</p><figure id="fig-4" class="inset">
-    <div class="legend"><span class="fig-name"><i>FIG. 04</i>控制程序与在线技能选择</span>
-
-      <a href="./figures/policy.svg?v=4" class="zoom" aria-label="放大 控制程序与在线技能选择"><svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 8V3h5m4 0h5v5M3 12v5h5m4 0h5v-5"/></svg>放大</a>
-      <a href="./figures/policy.svg?v=4" download="Video2Sim2Real-policy.svg" class="save" aria-label="下载 控制程序与在线技能选择"><svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M10 2v10M6 8l4 4 4-4M3 12v5h14v-5"/></svg>SVG</a>
+    <figcaption>T(A ← B) 把 B 坐标系的点变换到 A。腕部相机需要曝光时刻的关节角 q(t)，法兰到相机的安装关系由手眼标定确定。 </figcaption></figure><h3>观测与尺度</h3><p>观测模块保留原始帧号、有效画幅与时间戳。它结合目标描述、分割轮廓和相对背景的运动来关联同一物体。画面裁剪或缩放后，需要同步变换相机内参。深度缺失、遮挡和身份冲突分别记录，避免把缺测当作静止。</p><h3>资产选择与场景装配</h3><table><thead><tr><th scope="col">输入条件</th><th scope="col">建模路径</th><th scope="col">进入求解前的检查</th></tr></thead><tbody><tr><th scope="row">已有 CAD</th><td>复用零件、层级和装配关系</td><td>文件版本、长度单位、原点、关节轴与行程</td></tr><tr><th scope="row">缺少 CAD</th><td>规则几何按尺寸拟合，复杂表面按多视角重建</td><td>公制尺度、可见轮廓、接触面与支撑关系</td></tr><tr><th scope="row">可变形物体</th><td>按形变类型选择可用的柔性模型</td><td>网格质量、材料来源、边界条件与稳定性</td></tr><tr><th scope="row">静态背景</th><td>分开表示视觉背景与可碰撞结构</td><td>相机投影、遮挡、支撑高度与碰撞边界</td></tr></tbody></table><h3>从示范动作到机器人目标</h3><p>系统先保留物体相对运动、末端目标和接触时段，再依据本体模型求解关节动作。固定相机通过外参关联工位，腕部相机还要串联手眼变换和随关节变化的法兰位姿。更换本体后，需要重新检查基座位置、工具中心点、关节可达范围与自碰撞。</p></section><section id="policy"><h2><span>03</span>四种策略模式</h2><figure id="fig-4" class="inset">
+    <div class="legend"><span class="fig-name"><i>FIG. 04</i>输入、决策与输出</span>
+      <a href="./figures/policy.svg?v=5" data-label="四种策略模式" class="zoom" aria-label="放大 输入、决策与输出"><svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 8V3h5m4 0h5v5M3 12v5h5m4 0h5v-5"/></svg>放大</a>
+      <a href="./figures/policy.svg?v=5" download="Video2Sim2Real-policy.svg" class="save" aria-label="下载 SVG"><svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M10 2v10M6 8l4 4 4-4M3 12v5h14v-5"/></svg>SVG</a>
     </div>
-    <div class="art"><a class="plate" href="./figures/policy.svg?v=4" data-label="控制程序与在线技能选择" aria-label="查看大图 控制程序与在线技能选择"><picture><img width="960" height="518" src="./figures/policy.svg?v=4" alt="控制程序与在线技能选择 — 上方每次迭代产生一个待复验的控制程序。下方每轮选择一个技能，直到完成、恢复或停止。" loading="lazy"></picture></a></div>
-
-    <figcaption>上方每次迭代产生一个待复验的控制程序。下方每轮选择一个技能，直到完成、恢复或停止。 </figcaption></figure><h3>四种策略入口如何选择</h3><p>当前的迁移复验只开放 <code>code</code>。通用路由器还识别另外三种策略。它先按目标和失败类型排序，再选择第一个已启用且输入齐备的入口。如果没有符合条件的入口，路由器返回缺项。</p><table><thead><tr><th scope="col">策略入口</th><th scope="col">关键输入</th><th scope="col">执行方式</th></tr></thead><tbody><tr><th scope="row">Code as Policy</th><td>机器人状态、已标定 RGB-D、运动学和参考轨迹</td><td>显式控制逻辑计算动作，便于回放与修改</td></tr><tr><th scope="row">Agent as Policy</th><td>机器人状态、已标定 RGB-D、技能库和恢复监测</td><td>按观测选择技能，检查结果并决定恢复分支</td></tr><tr><th scope="row">PPO</th><td>机器人状态、交互环境、奖励与采样预算</td><td>从并行交互中采样，用回报更新策略</td></tr><tr><th scope="row">ACT</th><td>机器人状态、已标定 RGB-D 和配对示范</td><td>从观测与动作序列学习连续动作片段</td></tr></tbody></table><form class="study experiment" id="router" hidden>
-    <div class="title"><b>策略选择演示</b><button type="reset">恢复默认</button></div>
-    <p>默认复现迁移复验的输入条件。可勾选其他入口，查看缺少哪些数据。演示只在浏览器里计算选择结果。</p>
-    <div class="fields">
-    <label>目标<select id="goal"><option value="execute">执行</option><option value="train">训练</option><option value="collect">采集</option></select></label>
-    <label>开发记录<select id="reason"><option value="pre_release_drift">释放前偏移</option><option value="none">无特定失败</option><option value="recovery">需要恢复</option><option value="contact">接触问题</option></select></label></div>
-    <fieldset><legend>可用入口</legend><div><label><input type="checkbox" name="available" value="code" checked>Code as Policy</label><label><input type="checkbox" name="available" value="agent">Agent as Policy</label><label><input type="checkbox" name="available" value="ppo">PPO</label><label><input type="checkbox" name="available" value="act">ACT</label></div></fieldset>
-    <fieldset><legend>已具备的输入</legend><div><label><input type="checkbox" name="given" value="robot_state" checked>机器人状态</label><label><input type="checkbox" name="given" value="calibrated_rgbd" checked>已标定 RGB-D</label><label><input type="checkbox" name="given" value="kinematics" checked>运动学</label><label><input type="checkbox" name="given" value="reference" checked>参考轨迹</label><label><input type="checkbox" name="given" value="skills">技能库</label><label><input type="checkbox" name="given" value="recovery_monitor">恢复监测</label><label><input type="checkbox" name="given" value="simulator">仿真器</label><label><input type="checkbox" name="given" value="reward">奖励函数</label><label><input type="checkbox" name="given" value="rollout_budget">采样预算</label><label><input type="checkbox" name="given" value="paired_demos">配对示范</label></div></fieldset>
-    <div class="title"><b>按优先级检查</b><button type="button" id="include">启用全部入口与输入</button></div>
-    <ol id="ranking"></ol>
-    <output aria-live="polite" id="chosen"></output>
-    </form><h3>沙盒隔离与并行采样</h3><p>并行试次可以改变初始布局、物体属性或控制扰动。比较两个版本时，双方共享同一组初态与扰动。沙盒把试验输出、失败日志和候选修改分开保存。插件按注册表选择，第三方代码仍需经过审查，并在受限的运行环境中执行。</p></section><section id="physics"><h2><span>04</span>物理求解与优化</h2><p>物理层连接场景与策略。场景给出几何、材料和初始状态，策略发出控制指令。求解器在每个控制周期内推进运动和接触，把新状态返回给策略，同时记录供渲染与复验使用的轨迹。</p><figure id="fig-5" class="inset">
+    <table aria-label="输入、决策与输出"><thead><tr><th scope="col">策略模式</th><th scope="col">主要输入</th><th scope="col">决策方式</th><th scope="col">执行输出</th></tr></thead><tbody><tr><th scope="row"><span>Code as Policy</span><small>程序控制</small></th><td>机器人状态、任务目标</td><td>用代码定义控制规则，根据当前状态和目标计算动作</td><td>控制指令</td></tr><tr><th scope="row"><span>Agent as Policy</span><small>智能体决策</small></th><td>当前观测、技能库、执行反馈</td><td>根据观测选择技能，再按执行结果调整下一步</td><td>技能调用</td></tr><tr><th scope="row"><span>PPO</span><small>强化学习</small></th><td>交互轨迹与奖励</td><td>通过奖励优化策略，执行时根据当前状态选动作</td><td>单步动作</td></tr><tr><th scope="row"><span>ACT</span><small>模仿学习</small></th><td>示范中的观测与动作</td><td>从示范中学习，根据当前观测预测后续动作</td><td>动作序列</td></tr></tbody></table>
+    </figure></section><section id="physics"><h2><span>04</span>物理求解与优化</h2><p>物理层连接场景与策略。场景给出几何、材料和初始状态，策略发出控制指令。求解器在每个控制周期内推进运动和接触，把新状态返回给策略，同时记录供渲染与复验使用的轨迹。</p><figure id="fig-5" class="inset">
     <div class="legend"><span class="fig-name"><i>FIG. 05</i>物性辨识与数值优化</span>
 
       <a href="./figures/solver.svg?v=4" class="zoom" aria-label="放大 物性辨识与数值优化"><svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 8V3h5m4 0h5v5M3 12v5h5m4 0h5v-5"/></svg>放大</a>

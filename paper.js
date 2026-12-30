@@ -72,9 +72,9 @@ function resize(zoom=1) {
 for(const link of all('.zoom,.plate')) link.onclick=e=>{
   if(!viewer.showModal || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
   e.preventDefault()
-  const art=$('.plate',link.closest('figure'))
+  const art=$('.plate',link.closest('figure')) || link
   $('#viewtitle').textContent=art.dataset.label
-  image.alt=$('img',art).alt
+  image.alt=$('img',art)?.alt || art.dataset.label
   viewer.showModal()
   image.onload=()=>{
     resize(1)
@@ -141,56 +141,6 @@ step.onchange=inspect
 inspect()
 $('.trace').hidden=false
 
-// Browser-only policy selection example. There is no simulation or execution endpoint.
-const experiment=$('#router')
-const needs={
-  code:['robot_state','calibrated_rgbd','kinematics','reference'],
-  agent:['robot_state','calibrated_rgbd','skills','recovery_monitor'],
-  ppo:['robot_state','simulator','reward','rollout_budget'],
-  act:['robot_state','paired_demos','calibrated_rgbd']
-}
-function choose(goal,reason,available,inputs){
-  const candidates=reason==='recovery'?['agent','code','ppo','act']
-    :reason==='contact'||goal==='train'?['ppo','act','code','agent']
-    :goal==='execute'&&reason!=='pre_release_drift'?['act','code','agent','ppo']
-    :['code','agent','ppo','act']
-  const rows=candidates.map(key=>({key,enabled:available.has(key),missing:needs[key].filter(x=>!inputs.has(x))}))
-  const selected=rows.find(r=>r.enabled&&!r.missing.length)?.key??null
-  return {selected,rows}
-}
-function preview(){
-  const checked=name=>new Set(all('input[name='+name+']:checked',experiment).map(i=>i.value))
-  const label=id=>$('input[value="'+id+'"]',experiment).parentNode.textContent
-  const {selected,rows}=choose($('#goal').value,$('#reason').value,checked('available'),checked('given'))
-  const rank=$('#ranking')
-  rank.replaceChildren()
-  for(const r of rows){
-    const el=document.createElement('li')
-    const title=document.createElement('b')
-    title.textContent=label(r.key)
-    const reason=document.createElement('span')
-    reason.textContent=!r.enabled?lang('未启用','Disabled')
-      :r.missing.length?lang('缺少','Missing ')+r.missing.map(label).join(lang('、',', '))
-      :r.key===selected?lang('优先选中','Selected'):lang('条件齐备，优先级较低','Eligible, lower priority')
-    if(r.key===selected) el.className='match'
-    el.append(title,reason)
-    rank.append(el)
-  }
-  const out=$('#chosen')
-  out.dataset.route=selected||'none'
-  out.textContent=selected?lang('路由结果　','Route    ')+label(selected):lang('暂停选择。没有启用且输入完整的策略。','No enabled route meets the input requirements.')
-}
-experiment.onchange=preview
-experiment.onreset=()=>setTimeout(preview,0)
-experiment.onsubmit=e=>e.preventDefault()
-$('#include').onclick=()=>{
-  all('input',experiment).forEach(el=>el.checked=true)
-  preview()
-}
-preview()
-experiment.hidden=false
-
-
 // Clickable regions are expressed in the SVG's own coordinates.
 const overview=$('#fig-1 .art')
 const matrix=$('#fig-2 .art')
@@ -242,10 +192,10 @@ function reveal(i,trigger){
     link.href='#step'
   }else{
     const row=routes[i-16]
-    $('b',panel).textContent=row.cells[0].textContent
-    description.textContent=row.cells[2].textContent+lang('。','. ')+lang('所需输入为 ','Requires ')+row.cells[1].textContent+lang('。','.')
-    link.textContent=lang('试用策略选择 ↓','Explore selection ↓')
-    link.href='#router'
+    $('b',panel).textContent=row.cells[0].firstElementChild.textContent
+    description.textContent=row.cells[2].textContent+lang('。','. ')
+    link.textContent=lang('查看四种模式 ↓','Compare all four modes ↓')
+    link.href='#policy'
   }
   panel.hidden=false
   panel.scrollIntoView({block:'nearest'})
@@ -256,7 +206,7 @@ function hideDetails(){
   if(active){active.setAttribute('aria-pressed','false');active.focus({preventScroll:true})}
 }
 positions.forEach((coords,i)=>{
-  const label=i<16?stages[i].textContent:routes[i-16].cells[0].textContent
+  const label=i<16?stages[i].textContent:routes[i-16].cells[0].firstElementChild.textContent
   const button=hit(overview,label,coords,narrow[i])
   button.setAttribute('aria-controls','reading')
   button.setAttribute('aria-pressed','false')
@@ -287,6 +237,10 @@ const showFigure=(id,refocus=false)=>{
   if(current===0)$('.lng').hash=id?'fig-1':''
 }
 function syncFigure(){
+  if(location.hash==='#router'){
+    history.replaceState(null,'','#policy')
+    $('#policy').scrollIntoView()
+  }
   if(['','#overview','#top','#fig-0','#fig-1'].includes(location.hash)||!$('.views:not([hidden])'))showFigure(location.hash==='#fig-1'?1:0)
 }
 for(const button of all('button[data-figure]')){

@@ -192,7 +192,6 @@ figcaption a:hover{text-decoration:underline}
 h2 span{font:500 .53em/1 var(--mono);vertical-align:.24em;margin-right:14px}
 :lang(en) h2{font:520 clamp(28px,3vw,44px)/1.15 "Helvetica Neue",Arial,sans-serif}
 p code,td code{display:inline;color:var(--blue);font-size:.87em}
-#policy th:first-child{width:23%}
 .study{font-size:15px;line-height:1.6;color:var(--ink);margin:31px 0 42px;border-block:1px solid var(--ink);padding:17px 0}
 .study label,.study select{cursor:pointer}
 .study select{background:#fff;color:var(--ink);max-width:100%;border:1px solid #b9c2ce;border-radius:2px;font:inherit;padding:7px 27px 7px 10px}
@@ -205,24 +204,7 @@ p code,td code{display:inline;color:var(--blue);font-size:.87em}
 .trace dd{display:flex;gap:7px 18px;flex-wrap:wrap}
 .trace button{font:13px/1.8 var(--mono);overflow-wrap:anywhere}
 .study small{font-size:14px;color:var(--gray)}
-.study .title{display:flex;justify-content:space-between;align-items:baseline;gap:16px}
-.study .title b{font-size:17px}
 .study p{margin:10px 0 20px;color:#48535d;line-height:1.6}
-.fields{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-.fields select{display:block;width:100%;margin-top:8px}
-.study fieldset{border:0;border-top:1px solid var(--line);min-width:0;padding:6px 0 15px;margin:16px 0 0}
-.study fieldset:nth-of-type(2){margin-bottom:17px}
-.study legend{padding:0 12px 0 0;font-weight:550}
-.study fieldset div{display:grid;grid-template-columns:repeat(4,1fr);gap:10px 7px}
-.study fieldset label{display:flex;gap:8px;align-items:flex-start;font-size:14px}
-.study input{width:15px;height:15px;accent-color:var(--blue);margin:4px 0 0;flex-shrink:0;cursor:pointer}
-.study ol{counter-reset:rank;list-style:none;padding:0;margin:10px 0 0}
-.study li{display:grid;grid-template-columns:32px 25% 1fr;gap:6px;align-items:baseline;border-top:1px solid var(--line);padding:10px 4px}
-.study li:before{counter-increment:rank;content:counter(rank,decimal-leading-zero);font:13px var(--mono);color:var(--gray)}
-.study li span{font-size:14px;color:var(--gray)}
-.study .match,.study .match span{color:var(--blue)}
-.study output{display:block;white-space:pre-wrap;background:#edf2fc;padding:13px;font-weight:550;color:var(--blue)}
-.study output[data-route=none]{background:#fff5ef;color:#9f3820}
 @media(min-width:741px) and (max-height:940px){
  .opener{margin:23px auto}
  .eyebrow{display:none}
@@ -243,21 +225,12 @@ p code,td code{display:inline;color:var(--blue);font-size:.87em}
  .atlas figcaption a{margin:6px 15px 0 0}
  .atlas .legend span{font-size:14px;gap:8px;flex-wrap:wrap}
  .inset .legend{margin-inline:2vw}
- .study fieldset div{grid-template-columns:1fr 1fr}
- .study li{grid-template-columns:26px minmax(0,1fr);gap:3px}
- .study li span{grid-column:2}
- .study .title b{font-size:15px}
- .study .title button{font-size:13px}
  .trace dl{display:block}
  .trace dt{font-weight:500;padding-bottom:5px}
  .trace dd{border:0;padding-top:0;gap:6px 12px}
  .trace>select{display:block;width:100%;margin:9px 0}
- .study fieldset label{font-size:13px;gap:6px}
- .fields{gap:9px}
- .fields select{font-size:14px;padding:7px 3px}
- #policy th:first-child{width:100%}
 }
-@media print{.study{break-inside:avoid}.trace>select{border:none}.experiment{display:none}#policy th:first-child{width:auto}}
+@media print{.study{break-inside:avoid}.trace>select{border:none}}
 
 .art{position:relative}
 .art picture{display:block}
@@ -321,3 +294,26 @@ p code,td code{display:inline;color:var(--blue);font-size:.87em}
 @media(max-width:360px){.views{gap:10px}.views button{font-size:13px}.atlas .legend a svg{display:none}}
 @media print{#fig-0,#fig-1{display:block!important}.views,.physics-jump{display:none}.atlas .fig-name{display:flex!important}}
 @media(max-width:740px){#fig-5 .plate img{aspect-ratio:500/822}#fig-5 .art{max-width:465px;margin:auto}}
+#fig-4{margin:19px 0 0}
+#fig-4 table{margin:10px 0 0}
+#fig-4 tbody td{text-wrap:balance}
+#fig-4 th span{font-weight:550;letter-spacing:-.015em}
+#fig-4 th small{display:block;font-size:14px;font-weight:400;color:var(--gray);margin-top:2px}
+#fig-4 tbody td:last-child{color:var(--blue)}
+@media(min-width:741px){
+ #fig-4 thead th{border-top-color:var(--line);width:22%}
+ #fig-4 thead th:nth-child(2){width:26%}
+ #fig-4 thead th:nth-child(3){width:36%}
+ #fig-4 thead th:last-child{width:16%}
+ #fig-4 tbody th,#fig-4 tbody td{vertical-align:middle;padding-block:19px}
+ #fig-4 tbody th{font-size:17px}
+}
+@media(max-width:740px){
+ #fig-4 .legend{margin-inline:0}
+ #fig-4 th small{display:inline;font-size:13px;margin-left:10px}
+ #fig-4 tbody td{display:grid;grid-template-columns:5em 1fr;column-gap:5px}
+ #fig-4:lang(en) tbody td{grid-template-columns:6em 1fr}
+ #fig-4 tbody td:before{margin:0}
+ #fig-4 tbody th{color:var(--ink);padding:2px 0 9px}
+ #fig-4 tbody tr{padding-block:16px}
+}
