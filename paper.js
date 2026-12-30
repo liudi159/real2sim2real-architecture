@@ -173,6 +173,24 @@ function hit(container,caption,coords,mobile){
 }
 const summaryRows=all('.stage')
 const methods=all('#policy dt')
+function expandMethod(term, open) {
+  const trigger=$("button",term)
+  trigger.setAttribute("aria-expanded",String(open))
+  document.getElementById(trigger.getAttribute("aria-controls")).hidden=!open
+}
+for (const term of methods) {
+  const trigger=$("button",term)
+  trigger.onclick=()=>expandMethod(term,trigger.getAttribute("aria-expanded")!=="true")
+}
+function showLinkedMethod(){
+  const term=methods.find(el=>location.hash==='#'+el.id)
+  if(!term)return
+  expandMethod(term,true)
+  term.scrollIntoView({block:'center'})
+  $('button',term).focus({preventScroll:true})
+}
+window.addEventListener('hashchange', showLinkedMethod)
+showLinkedMethod()
 function reveal(i,trigger){
   if(trigger.getAttribute('aria-pressed')==='true'){hideDetails();return}
   all('.hit',overview).forEach(el=>el.setAttribute('aria-pressed',String(el===trigger)))
@@ -193,9 +211,9 @@ function reveal(i,trigger){
   }else{
     const method=methods[i-16]
     $('b',panel).textContent=$('b',method).textContent
-    description.textContent=method.nextElementSibling.textContent
-    link.textContent=lang('策略生成与学习 ↓','Policy generation and learning ↓')
-    link.href='#policy'
+    description.textContent=$('span',method.nextElementSibling).textContent
+    link.textContent=lang('查看输入与输出 ↓','Inputs and outputs ↓')
+    link.href='#'+method.id
   }
   panel.hidden=false
   panel.scrollIntoView({block:'nearest'})
