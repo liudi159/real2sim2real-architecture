@@ -2,131 +2,87 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>从真实示范到可验证的机器人策略 · Real2Sim2Real</title>
-<meta name="description" content="在 Real2Sim2Real 中，Coding Agent 如何构建场景、检验接触，并根据失败记录修正策略？">
-<meta property="og:title" content="Real2Sim2Real · 系统架构">
-<meta property="og:description" content="在 Real2Sim2Real 中，Coding Agent 如何构建场景、检验接触，并根据失败记录修正策略？">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Video2Sim2Real 系统架构 — Real2Sim2Real</title>
+<meta name="description" content="从视频重建可交互的场景，在并行仿真中开发机器人策略。Coding Agent 根据偏差提出修改，Harness 组织复验与部署前检查。">
+<meta property="og:title" content="Video2Sim2Real 系统架构">
 <meta property="og:type" content="article">
+<meta property="og:description" content="从视频重建可交互的场景，在并行仿真中开发机器人策略。Coding Agent 根据偏差提出修改，Harness 组织复验与部署前检查。">
 <meta property="og:url" content="https://liudi159.github.io/real2sim2real-architecture/">
-<meta property="og:image" content="https://liudi159.github.io/real2sim2real-architecture/media/station.jpg">
+<meta property="og:image" content="https://liudi159.github.io/real2sim2real-architecture/figures/overview.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://liudi159.github.io/real2sim2real-architecture/">
 <link rel="alternate" hreflang="zh-CN" href="https://liudi159.github.io/real2sim2real-architecture/">
 <link rel="alternate" hreflang="en" href="https://liudi159.github.io/real2sim2real-architecture/en/">
 <link rel="icon" href="./mark.svg" type="image/svg+xml">
-<link rel="stylesheet" href="./design.css">
-<script defer src="./interact.js"></script>
+<link href="./paper.css" rel="stylesheet">
+<script defer src="./paper.js"></script>
 </head>
 <body id="top">
-<a class="skip" href="#architecture">跳至正文</a>
-<header>
- <div class="bar">
- <a class="brand" href="#top"><svg viewBox="0 0 40 40" fill="none" aria-hidden="true"><g stroke="currentColor" stroke-width="3"><path d="M3 13 20 3l17 10-17 10z"/><path d="M3 20l17 10 17-10M3 27l17 10 17-10"/></g></svg>Real2Sim2Real</a>
- <nav aria-label="页内导航">
- <a href="#architecture">系统架构</a><a href="#replay">仿真回放</a><a href="#feedback">失败反馈</a>
- <a href="en/" hreflang="en" lang="en" class="switch">English</a>
- </nav></div>
-</header>
+<header><div class="mast">
+<a class="brand" href="#top"><svg viewBox="0 0 36 34" width="32" height="30" fill="currentColor" aria-hidden="true"><circle cx="18" cy="2" r="0.95"/><circle cx="13" cy="7" r="0.95"/><circle cx="18" cy="7" r="1.42"/><circle cx="23" cy="7" r="2.15"/><circle cx="8" cy="12" r="0.95"/><circle cx="13" cy="12" r="1.42"/><circle cx="18" cy="12" r="2.15"/><circle cx="23" cy="12" r="2.15"/><circle cx="28" cy="12" r="2.15"/><circle cx="3" cy="17" r="0.95"/><circle cx="8" cy="17" r="1.42"/><circle cx="13" cy="17" r="2.15"/><circle cx="18" cy="17" r="2.15"/><circle cx="23" cy="17" r="2.15"/><circle cx="28" cy="17" r="1.42"/><circle cx="33" cy="17" r="0.95"/><circle cx="8" cy="22" r="2.15"/><circle cx="13" cy="22" r="2.15"/><circle cx="18" cy="22" r="2.15"/><circle cx="23" cy="22" r="1.42"/><circle cx="28" cy="22" r="0.95"/><circle cx="13" cy="27" r="2.15"/><circle cx="18" cy="27" r="1.42"/><circle cx="23" cy="27" r="0.95"/><circle cx="18" cy="32" r="0.95"/></svg>Real2Sim2Real</a>
+<nav aria-label="主导航">
+<details class="menu"><summary>文章目录<svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 7l6 6 6-6"/></svg></summary><div><a href="#overview"><span>00</span>系统总览</a><a href="#architecture"><span>01</span>Agent 与 Harness</a><a href="#scene"><span>02</span>场景与本体</a><a href="#policy"><span>03</span>策略与沙盒</a><a href="#physics"><span>04</span>物理求解</a><a href="#rendering"><span>05</span>渲染与数据</a><a href="#feedback"><span>06</span>验收与部署</a></div></details>
+<a class="lng" href="en/" hreflang="en">English</a>
+<a href="https://github.com/liudi159/real2sim2real-architecture" class="repository" aria-label="GitHub">GitHub <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5 15L15 5M5 5h10v10"/></svg></a>
+</nav></div></header>
 <main>
-<div class="hero">
- <div class="visual">
- <img src="./media/elevation.webp" width="2660" height="1383" fetchpriority="high" alt="PIPER 机械臂模型，夹爪悬停在圆柱上方">
- <img src="./media/detail.webp" width="2660" height="1383" alt="斜俯视的夹爪特写" aria-hidden="true">
- </div>
- <div class="cover">
- <div class="eyebrow">SYSTEM ARCHITECTURE</div>
- <h1>从真实示范到<br>可验证的机器人策略</h1>
- <p>在 Real2Sim2Real 中，Coding Agent 如何构建场景、检验接触，并根据失败记录修正策略？</p>
- <a class="read" href="#architecture">阅读文章<svg viewBox="0 0 20 20" aria-hidden="true" class="arrow"><path d="M4 10h12m-5.5-5.5L16 10l-5.5 5.5" stroke="currentColor" stroke-width="1.5" fill="none"/></svg></a>
- </div>
- <div class="views" role="group" aria-label="切换封面视角">
- <button type="button" aria-pressed="true">整机</button><button type="button" aria-pressed="false">特写</button>
- </div>
+<section id="overview">
+<div class="opener">
+<div class="eyebrow">系统架构 <span>/</span> SYSTEM ARCHITECTURE</div>
+<h1>Video<span>2</span>Sim<span>2</span>Real</h1>
+<p>从视频重建可交互的场景，在并行仿真中开发机器人策略。<br>Coding Agent 根据偏差提出修改，Harness 组织复验与部署前检查。</p>
 </div>
-<div class="layout">
-<aside><nav aria-label="章节目录"><span>目录</span><a href="#architecture"><small>01</small>系统架构</a><a href="#scene"><small>02</small>场景重建</a><a href="#physics"><small>03</small>物理与策略</a><a href="#rendering"><small>04</small>渲染与数据</a><a href="#feedback"><small>05</small>失败反馈</a></nav></aside>
-<article>
-<p class="lead">夹爪松开后，物体偏了几毫米。是相机把位置看错了，物体在指间滑了，还是机器人提前松了手？</p>
-<p>只看最后一帧，三种情况很难区分。我们构建 Real2Sim2Real，希望能把一次操作倒回到偏差第一次出现的时刻，换一个条件，再试一次。</p>
-<section id="architecture"><div class="kicker">01　/　系统架构</div><h2>谁来修改，谁来验收？</h2>
-<p><strong>Coding Agent</strong> 根据失败记录提出具体改动，例如调整碰撞几何、重估一对材料的摩擦，或改写松爪条件。<strong>Harness</strong> 负责编排工具、运行仿真、核验结果，并决定能否采用这次改动。两者通过带版本的请求协作，可以更换底层语言模型。</p>
-<p>整套系统可以从六个功能模块来理解。下图按数据依赖展开，选择模块可以查看它的输入、输出和对应阶段。</p>
-<figure class="chart" data-tabs>
-    <div class="paper">
-    <div class="ruler"><span>Coding Agent</span><i></i><span>Harness</span></div>
-    <div class="branches" role="tablist" aria-label="系统模块">
-    <svg class="fork" viewBox="0 0 42 120" preserveAspectRatio="none" aria-hidden="true"><g stroke="currentColor" stroke-width="1.3" fill="none"><path d="M0 60H17V6h22M17 60v54h22M33 1l6 5-6 5m0 98 6 5-6 5" vector-effect="non-scaling-stroke"/></g></svg>
-    <button class="mod-btn" type="button" role="tab" aria-controls="mod-0" id="mod-tab-0" aria-selected="true" tabindex="0"><small>01</small><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" aria-hidden="true"><path d="M5 17V8h10m18 0h10v9M5 31v9h10m18 0h10v-9"/><circle cx="24" cy="24" r="11"/><circle class="hi" cx="24" cy="24" r="4"/></svg><span>任务与观测</span></button><button class="mod-btn" type="button" role="tab" aria-controls="mod-1" id="mod-tab-1" aria-selected="false" tabindex="-1"><small>02</small><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" aria-hidden="true"><path d="m24 4 17 10v20L24 44 7 34V14zM7 14l17 10 17-10M24 24v20"/><path class="hi" d="m7 34 17-10 17 10M24 24V4" stroke-dasharray="2 4"/></svg><span>场景与资产</span></button><button class="mod-btn" type="button" role="tab" aria-controls="mod-2" id="mod-tab-2" aria-selected="false" tabindex="-1"><small>03</small><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" aria-hidden="true"><path d="M7 41h18m-15 0 2-7m8-1 2 8M10 26l7-15m3 16 4-10m2-10 12 9m-12 0 6 5"/><circle cx="15" cy="30" r="5.5"/><circle cx="22" cy="11" r="5"/><circle cx="36" cy="20" r="4.3"/><path class="hi" d="M36 25v5m-6 5v-5h12v5"/></svg><span>本体与动作</span></button><button class="mod-btn" type="button" role="tab" aria-controls="mod-3" id="mod-tab-3" aria-selected="false" tabindex="-1"><small>04</small><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" aria-hidden="true"><rect x="6" y="8" width="36" height="31" rx="3"/><path d="M6 16h36M11 12h1m4 0h1"/><path class="hi" d="m21 22 9 5.5-9 5.5z"/></svg><span>策略与仿真</span></button><button class="mod-btn" type="button" role="tab" aria-controls="mod-4" id="mod-tab-4" aria-selected="false" tabindex="-1"><small>05</small><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" aria-hidden="true"><path d="M4 26h9l5-16 9 28 5-17 3 5h9"/><path class="hi" d="M5 39h38" stroke-dasharray="3 4"/></svg><span>物理验收</span></button><button class="mod-btn" type="button" role="tab" aria-controls="mod-5" id="mod-tab-5" aria-selected="false" tabindex="-1"><small>06</small><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" aria-hidden="true"><path d="M8 29l16 9 16-9M8 35l16 9 16-9M4 17 24 5l20 12-20 12z"/><path class="hi" d="m18 17 6-4 6 4-6 4z"/></svg><span>渲染与反馈</span></button>
+<figure id="fig-1" class="atlas">
+    <div class="legend"><span><i>FIG. 01</i>系统总览</span>
+      <a href="./figures/system.svg" class="zoom" aria-label="放大 系统总览"><svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 8V3h5m4 0h5v5M3 12v5h5m4 0h5v-5"/></svg>放大</a>
+      <a href="./figures/system.svg" download="Video2Sim2Real-system.svg" class="save" aria-label="下载 系统总览"><svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M10 2v10M6 8l4 4 4-4M3 12v5h14v-5"/></svg>SVG</a>
     </div>
-    <div class="backline"><i></i><span>反馈与复验</span></div>
+    <a class="plate" href="./figures/system.svg" data-label="系统总览" aria-label="查看大图 系统总览"><picture><source media="(max-width:740px)" srcset="./figures/vertical.svg"><img width="1320" height="632" src="./figures/system.svg" alt="系统总览 — 主流程依次完成观测、建模、执行与验收。蓝色横条是各模块共享的场景和轨迹，橙色虚线表示返回 Agent 的反馈。" fetchpriority="high"></picture></a>
+    <figcaption>主流程依次完成观测、建模、执行与验收。蓝色横条是各模块共享的场景和轨迹，橙色虚线表示返回 Agent 的反馈。</figcaption></figure>
+</section>
+<div class="columns">
+<aside><nav aria-label="索引"><div>章节目录</div><a href="#overview"><span>00</span>系统总览</a><a href="#architecture"><span>01</span>Agent 与 Harness</a><a href="#scene"><span>02</span>场景与本体</a><a href="#policy"><span>03</span>策略与沙盒</a><a href="#physics"><span>04</span>物理求解</a><a href="#rendering"><span>05</span>渲染与数据</a><a href="#feedback"><span>06</span>验收与部署</a></nav></aside>
+<article><section id="architecture"><h2><span>01</span>Agent 与 Harness 如何协作</h2><p>系统里有两条相互关联的路径。<strong>数据流</strong>从带时间戳的视频开始，逐步形成场景、动作约束和仿真轨迹。<strong>控制流</strong>由 Coding Agent 和 Harness 共同管理，决定下一步调用哪个模块、哪些结果可以复用，以及何时必须停下来补充证据。</p><h3>Coding Agent 提出修改，Harness 负责复验</h3><p>Agent 读取目标、约束、可用工具和上次运行的记录，提出场景配置、物理参数或策略代码的修改。Harness 接收带版本的请求，按依赖调用已注册的模块，保存输入、实现版本和结果清单。这样，更换语言模型时，原有的运行接口和验收规则仍然适用。</p><p>总图按职责划分模块，下面的索引按运行顺序列出 16 个阶段。例如，联合验收需要检查图像与轨迹的对应关系，因此核验阶段排在渲染之后。策略训练、专项求解与独立复验各自有入口，它们可以从符合要求的中间结果开始。</p><div class="stagebox"><div class="reghead"><b>执行阶段索引</b><button type="button" id="all" hidden>全部展开</button></div><details open><summary><span class="num">01–03</span><strong>观测解析</strong><span class="listings">观测 · 深度与尺度 · 目标分割</span></summary><div class="stage"><small>01</small><div><b>观测</b><code>observe</code></div><span>核对视频、任务描述、帧率与时间戳，标记丢帧和有效画幅。</span></div><div class="stage"><small>02</small><div><b>深度与尺度</b><code>depth</code></div><span>保存深度来源和尺度依据，区分相对距离与公制测量。</span></div><div class="stage"><small>03</small><div><b>目标分割</b><code>masks</code></div><span>生成跨帧掩码，复核运动、遮挡和目标身份。</span></div></details><details><summary><span class="num">04–08</span><strong>场景与资产</strong><span class="listings">环境 · 资产 · 属性估计 · 属性核验 · 生成仿真资产</span></summary><div class="stage"><small>04</small><div><b>环境</b><code>environment</code></div><span>确定世界坐标、静态背景和支撑面的几何关系。</span></div><div class="stage"><small>05</small><div><b>资产</b><code>assets</code></div><span>核对模型文件、单位和坐标轴，或选择可用的几何重建路径。</span></div><div class="stage"><small>06</small><div><b>属性估计</b><code>estimate_properties</code></div><span>根据材料、尺寸和可用记录生成候选物性，保留依据。</span></div><div class="stage"><small>07</small><div><b>属性核验</b><code>properties</code></div><span>核对质量、摩擦等参数的单位、范围和缺项。</span></div><div class="stage"><small>08</small><div><b>生成仿真资产</b><code>author</code></div><span>把可见网格、接触几何与关节约束写入可加载的资产描述。</span></div></details><details><summary><span class="num">09–11</span><strong>本体与动作</strong><span class="listings">动作映射 · 接触约束 · 场景装配</span></summary><div class="stage"><small>09</small><div><b>动作映射</b><code>motion</code></div><span>把目标运动转换到机器人的参考坐标系。</span></div><div class="stage"><small>10</small><div><b>接触约束</b><code>contacts</code></div><span>绑定接触对象、时段与约束，给运行时检查提供参考。</span></div><div class="stage"><small>11</small><div><b>场景装配</b><code>scene</code></div><span>装配本体、相机、物体与初始状态，核对引用关系。</span></div></details><details><summary><span class="num">12</span><strong>物理执行</strong><span class="listings">物理求解</span></summary><div class="stage"><small>12</small><div><b>物理求解</b><code>physics</code></div><span>按控制时序推进仿真，记录物体、机器人与接触状态。</span></div></details><details><summary><span class="num">13–14</span><strong>视觉生成</strong><span class="listings">背景图层 · 轨迹渲染</span></summary><div class="stage"><small>13</small><div><b>背景图层</b><code>plates</code></div><span>准备与机位对应的背景图层，保留视角和帧的对应关系。</span></div><div class="stage"><small>14</small><div><b>轨迹渲染</b><code>render</code></div><span>读取已保存的几何和轨迹，按相机与时间输出图像。</span></div></details><details><summary><span class="num">15–16</span><strong>验收与反馈</strong><span class="listings">验收 · 反馈</span></summary><div class="stage"><small>15</small><div><b>验收</b><code>verify</code></div><span>复核输入版本、完整性、独立试次与约束，保留失败和缺测。</span></div><div class="stage"><small>16</small><div><b>反馈</b><code>feedback</code></div><span>根据开发记录选择检查分支，注明下一步和保留基线的原因。</span></div></details></div><h3>复用结果需要满足什么条件？</h3><p>每个完成的阶段都有运行记录。Harness 先检查请求的输入指纹是否一致，再把输出文件的内容摘要与记录逐一核对。只有两项都匹配，才能跳过这一步。几何变动会影响接触和轨迹。仅调整离线光照时，已核验的几何和轨迹可以继续使用。</p></section><section id="scene"><h2><span>02</span>从视频构建可执行场景</h2><p>视频能提供物体的轮廓和相对运动。让这些观测进入物理求解，还需要两个条件。空间上，要知道一个像素对应的射线、尺度和参考坐标。时间上，要知道相机曝光、机器人状态和控制指令对应的是哪一刻。</p><figure id="fig-2" class="inset">
+    <div class="legend"><span><i>FIG. 02</i>相机、场景与机器人坐标</span>
+      <a href="./figures/registration.svg" class="zoom" aria-label="放大 相机、场景与机器人坐标"><svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 8V3h5m4 0h5v5M3 12v5h5m4 0h5v-5"/></svg>放大</a>
+      <a href="./figures/registration.svg" download="Video2Sim2Real-registration.svg" class="save" aria-label="下载 相机、场景与机器人坐标"><svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M10 2v10M6 8l4 4 4-4M3 12v5h14v-5"/></svg>SVG</a>
     </div>
-    <div class="mod-entries"><div role="tabpanel" class="mod-entry" tabindex="0" id="mod-0" aria-labelledby="mod-tab-0"><h3><span>01</span> 任务与观测</h3><p>先确认视频里要操作的是哪个物体。比对时间戳、分割轮廓、相对运动与深度，保留目标不明确的帧。</p>
-        <div class="ends"><div><b>输入</b>任务描述、视频、相机信息</div><div><b>输出</b>目标轨迹、掩码与尺度依据</div></div>
-        <div class="impl"><b>相关阶段</b><code>observe · depth · masks</code></div></div><div role="tabpanel" class="mod-entry" tabindex="0" id="mod-1" aria-labelledby="mod-tab-1"><h3><span>02</span> 场景与资产</h3><p>核查已有模型的坐标和单位。缺少模型时，根据几何特征和可用视角选择参数拟合、多视图重建或专用柔性模型。</p>
-        <div class="ends"><div><b>输入</b>物体观测、尺寸或 CAD</div><div><b>输出</b>可见表面、碰撞体和材料参数</div></div>
-        <div class="impl"><b>相关阶段</b><code>environment · assets · estimate_properties · properties · author</code></div></div><div role="tabpanel" class="mod-entry" tabindex="0" id="mod-2" aria-labelledby="mod-tab-2"><h3><span>03</span> 本体与动作</h3><p>把目标位姿换算到机器人基座坐标系，依据关节记录和正运动学复核夹爪位置。检查行程、可达性和计划接触的位置。</p>
-        <div class="ends"><div><b>输入</b>机器人模型、工位标定与目标轨迹</div><div><b>输出</b>装配好的场景与末端目标</div></div>
-        <div class="impl"><b>相关阶段</b><code>motion · contacts · scene</code></div></div><div role="tabpanel" class="mod-entry" tabindex="0" id="mod-3" aria-labelledby="mod-tab-3"><h3><span>04</span> 策略与仿真</h3><p>根据任务目标和可用数据选择策略。在隔离的仿真环境中执行动作，保存每一步的状态、动作和接触记录。</p>
-        <div class="ends"><div><b>输入</b>场景、控制接口、策略和初始条件</div><div><b>输出</b>带时间戳的仿真轨迹</div></div>
-        <div class="impl"><b>相关阶段</b><code>physics</code></div></div><div role="tabpanel" class="mod-entry" tabindex="0" id="mod-4" aria-labelledby="mod-tab-4"><h3><span>05</span> 物理验收</h3><p>检查接触前后的运动、穿透和释放后的稳定性。仅用开发数据提出参数修改，锁定方案后用独立条件复验。</p>
-        <div class="ends"><div><b>输入</b>轨迹、验收条件与可用的参考记录</div><div><b>输出</b>通过、拒绝或证据不足的记录</div></div>
-        <div class="impl"><b>相关阶段</b><code>verify</code></div></div><div role="tabpanel" class="mod-entry" tabindex="0" id="mod-5" aria-labelledby="mod-tab-5"><h3><span>06</span> 渲染与反馈</h3><p>复用同一条轨迹生成不同视角。把相机、图像、动作和状态按时间对应，经检查后输出数据或将失败记录送回相关模块。</p>
-        <div class="ends"><div><b>输入</b>几何、轨迹、相机和核验结果</div><div><b>输出</b>多视角回放、数据与复验记录</div></div>
-        <div class="impl"><b>相关阶段</b><code>plates · render · feedback</code></div></div></div></figure>
-<p>底层管线将工作拆成 16 个阶段。重新执行时，Harness 会核对输入版本和输出文件的内容摘要。比如只改了灯光，几何和轨迹通过核对后，就能直接重渲染。改了夹爪碰撞体，依赖它的接触和轨迹就得重新求解。</p>
-</section>
-<section id="scene"><div class="kicker">02　/　场景重建</div><h2>先找到真正移动的物体</h2>
-<p>在一段推木块的视频里，桌面上印着一个与木块同形的 T。只按外观寻找目标，排在第一位的竟是桌上的图案。</p>
-<p>这段示范明确要求跟踪最先移动的物体。我们先扣除相机本身的运动，再用两种时间窗口检查候选轮廓相对桌面的位移，这才找到了木块。如果两个候选一起动，系统就停下来等进一步确认。</p>
-<p>确定目标后，有 CAD 的零件先核对单位和坐标轴。没有 CAD 时，规则物体可以按尺寸拟合，复杂外形可以从多视角重建。桌面的纹理由渲染模块处理，支撑面的高度由碰撞模型决定。两者分开，换一张桌面纹理就不会改变抓取高度。</p>
-</section>
-<section id="physics"><div class="kicker">03　/　物理与策略</div><h2>让接触过程可以回放</h2>
-<p>以平行夹爪压紧软块为例。我们把目标位置变换到机械臂基座坐标系，检查关节范围和夹爪行程，再把控制指令送入仿真。相机能看到指尖靠近，求解器还会记录软块在两指之间如何变形。</p>
-<figure class="replay" id="replay">
-    <div class="film">
-    <video muted loop playsinline controls preload="metadata" width="1920" height="540" poster="./media/contact.jpg" src="./media/contact.mp4" aria-label="夹爪夹压软块的双视角仿真回放"></video>
-    <div class="labels"><span>接触特写</span><span>左腕视角</span></div>
-    <div class="transport" hidden>
-    <button type="button" data-play="播放" data-pause="暂停" aria-label="播放">
-    <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path class="play" d="M5 2l13 8-13 8z"/><path class="pause" d="M4 3h4v14H4zm8 0h4v14h-4z"/></svg></button>
-    <input type="range" min="1" max="61" value="1" aria-label="选择视频帧">
-    <output>01 / 61</output><button type="button" id="speed" title="切换播放速度">0.5×</button></div>
+    <a class="plate" href="./figures/registration.svg" data-label="相机、场景与机器人坐标" aria-label="查看大图 相机、场景与机器人坐标"><picture><img width="930" height="384" src="./figures/registration.svg" alt="相机、场景与机器人坐标 — 标定把观测映射到同一坐标系。反向投影和独立轨迹用于检查转换结果。" loading="lazy"></picture></a>
+    <figcaption>标定把观测映射到同一坐标系。反向投影和独立轨迹用于检查转换结果。</figcaption></figure><h3>观测与尺度</h3><p>观测模块保留原始帧号、有效画幅与时间戳。它结合目标描述、分割轮廓和相对背景的运动来关联同一物体。画面裁剪或缩放后，需要同步变换相机内参。深度缺失、遮挡和身份冲突分别记录，避免把缺测当作静止。</p><h3>资产选择与场景装配</h3><table><thead><tr><th scope="col">输入条件</th><th scope="col">建模路径</th><th scope="col">进入求解前的检查</th></tr></thead><tbody><tr><th scope="row">已有 CAD</th><td>复用零件、层级和装配关系</td><td>文件版本、长度单位、原点、关节轴与行程</td></tr><tr><th scope="row">缺少 CAD</th><td>规则几何按尺寸拟合，复杂表面按多视角重建</td><td>公制尺度、可见轮廓、接触面与支撑关系</td></tr><tr><th scope="row">可变形物体</th><td>按形变类型选择可用的柔性模型</td><td>网格质量、材料来源、边界条件与稳定性</td></tr><tr><th scope="row">静态背景</th><td>分开表示视觉背景与可碰撞结构</td><td>相机投影、遮挡、支撑高度与碰撞边界</td></tr></tbody></table><h3>从示范动作到机器人目标</h3><p>系统先保留物体相对运动、末端目标和接触时段，再依据本体模型求解关节动作。固定相机通过外参关联工位，腕部相机还要串联手眼变换和随关节变化的法兰位姿。更换本体后，需要重新检查基座位置、工具中心点、关节可达范围与自碰撞。</p></section><section id="policy"><h2><span>03</span>策略如何在沙盒里运行</h2><p>策略在每个控制周期读取可用观测，输出动作或技能。控制接口负责处理坐标、单位和限位，物理求解器推进状态。环境可以为评分记录更完整的接触与几何信息。策略能读取哪些信号，由观测接口单独规定。</p><figure id="fig-3" class="inset">
+    <div class="legend"><span><i>FIG. 03</i>沙盒内的策略循环</span>
+      <a href="./figures/policy.svg" class="zoom" aria-label="放大 沙盒内的策略循环"><svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 8V3h5m4 0h5v5M3 12v5h5m4 0h5v-5"/></svg>放大</a>
+      <a href="./figures/policy.svg" download="Video2Sim2Real-policy.svg" class="save" aria-label="下载 沙盒内的策略循环"><svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M10 2v10M6 8l4 4 4-4M3 12v5h14v-5"/></svg>SVG</a>
     </div>
-    <figcaption>同一条仿真轨迹的两个视角。拖动进度条，观察夹紧、保持和释放时软块的形变。右侧是虚拟腕机。</figcaption>
-    </figure>
-<h3>如何选择求解器</h3>
-<p>对于刚体测试，MuJoCo 提供基线，Newton XPBD 用于 GPU 批量试验，Isaac Sim 的 PhysX 可做目标平台复核。上面的软块用 StiffGIPC 求解，刚性夹爪与柔性网格在同一个系统里计算接触。每一对接触只交给一个求解器。</p>
-<h3>如何选择策略</h3>
-<p>目标轨迹和运动学已知时，可以执行代码策略。已有可调用技能和恢复监测时，Agent 可以编排技能。学习分支也有各自的输入要求，ACT 需要配对示范，PPO 需要可交互的仿真、奖励函数和采样预算。Harness 会列出缺项，只有实际执行过的试验才进入评估。</p>
-</section>
-<section id="rendering"><div class="kicker">04　/　渲染与数据</div><h2>一条轨迹，多个视角</h2>
-<p>求解结束后，系统保存各时刻的刚体位姿和柔性网格顶点。渲染器沿这条时间轴读取场景，可以切到腕部相机，也可以改用另一套光照。下面是另一次夹持试验，把分界线移过指尖，观察阴影和反光怎样变化。</p>
-<figure class="compare">
-    <div class="slider">
-     <img loading="lazy" src="./media/rtx.jpg" width="960" height="720" alt="RTX 渲染的夹持特写">
-     <img loading="lazy" src="./media/cycles.jpg" width="960" height="720" alt="Cycles 渲染的同一帧">
-     <div class="labels"><span>Blender Cycles</span><span>Omniverse RTX</span></div>
-     <div class="handle" aria-hidden="true"><span><svg viewBox="0 0 20 20" aria-hidden="true" class="arrow"><path d="M4 10h12m-5.5-5.5L16 10l-5.5 5.5" stroke="currentColor" stroke-width="1.5" fill="none"/></svg><svg viewBox="0 0 20 20" aria-hidden="true" class="arrow"><path d="M4 10h12m-5.5-5.5L16 10l-5.5 5.5" stroke="currentColor" stroke-width="1.5" fill="none"/></svg></span></div>
-     <input type="range" min="0" max="100" value="49" aria-label="左右拖动查看两种渲染">
+    <a class="plate" href="./figures/policy.svg" data-label="沙盒内的策略循环" aria-label="查看大图 沙盒内的策略循环"><picture><img width="960" height="495" src="./figures/policy.svg" alt="沙盒内的策略循环 — 并行环境共用试验配置。每个试次独立保存初态、扰动、动作、状态和终止原因。" loading="lazy"></picture></a>
+    <figcaption>并行环境共用试验配置。每个试次独立保存初态、扰动、动作、状态和终止原因。</figcaption></figure><h3>四种策略入口</h3><p>Harness 先根据执行、采集或训练目标给出候选顺序，再检查输入和运行时是否齐备。恢复类问题优先检查技能编排，接触问题或训练请求优先检查学习分支。一次路由决定只表示满足启动条件，实际执行结果另行记录。</p><table><thead><tr><th scope="col">策略入口</th><th scope="col">关键输入</th><th scope="col">执行方式</th></tr></thead><tbody><tr><th scope="row">代码策略</th><td>机器人状态、已标定 RGB-D、运动学和参考轨迹</td><td>显式控制逻辑计算动作，便于回放与修改</td></tr><tr><th scope="row">智能体策略</th><td>机器人状态、已标定 RGB-D、技能库和恢复监测</td><td>按观测选择技能，检查结果并决定恢复分支</td></tr><tr><th scope="row">PPO</th><td>机器人状态、交互环境、奖励与采样预算</td><td>从并行交互中采样，用回报更新策略</td></tr><tr><th scope="row">ACT</th><td>机器人状态、已标定 RGB-D 和配对示范</td><td>从观测与动作序列学习连续动作片段</td></tr></tbody></table><h3>沙盒隔离与并行采样</h3><p>并行试次可以改变初始布局、物体属性或控制扰动。比较两个版本时，双方共享同一组初态与扰动。沙盒把试验输出、失败日志和候选修改分开保存。插件按注册表选择，第三方代码仍需经过审查，并在受限的运行环境中执行。</p></section><section id="physics"><h2><span>04</span>物理求解与性能优化</h2><p>不同求解器支持的材料和约束不同。系统先核实要模拟的接触类型，再考虑批量吞吐和目标运行平台。每次仿真中，同一对接触只由一个后端计算。跨引擎对照从相同初态分别运行，再按物理时刻对齐。</p><table><thead><tr><th scope="col">后端</th><th scope="col">主要用途</th><th scope="col">比较边界</th></tr></thead><tbody><tr><th scope="row">MuJoCo</th><td>刚体动力学与控制基线</td><td>检查尺度、自由度、接触与步长敏感性</td></tr><tr><th scope="row">Newton XPBD</th><td>GPU 批量刚体试验</td><td>在支持相同约束的条件下比较吞吐与误差</td></tr><tr><th scope="row">Isaac Sim / PhysX</th><td>目标平台的独立物理复核</td><td>在可比刚体条件下核对运动和接触</td></tr><tr><th scope="row">StiffGIPC</th><td>严格接触、弹性形变与刚柔耦合试验</td><td>对适配的几何与材料复核顶点、穿透和稳定性</td></tr></tbody></table><h3>如何判断一次底层优化值得保留</h3><figure id="fig-4" class="inset">
+    <div class="legend"><span><i>FIG. 04</i>接触求解器的优化位置</span>
+      <a href="./figures/numerics.svg" class="zoom" aria-label="放大 接触求解器的优化位置"><svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 8V3h5m4 0h5v5M3 12v5h5m4 0h5v-5"/></svg>放大</a>
+      <a href="./figures/numerics.svg" download="Video2Sim2Real-numerics.svg" class="save" aria-label="下载 接触求解器的优化位置"><svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M10 2v10M6 8l4 4 4-4M3 12v5h14v-5"/></svg>SVG</a>
     </div>
-    <figcaption>拖动分界线，对比同一轨迹第 5650 帧。两幅图共用诊断机位，仅用于复核渲染。</figcaption>
-    </figure>
-<p>这次检查还遇到了一个问题。原来三个仿真机位在这一帧都没拍到目标中心。Harness 拦下了原机位的渲染请求，我们另设机位来比较渲染器。这个视角可以帮人检查夹持细节，原相机的外参仍需单独复核。</p>
-<p>要把回放交给策略学习，还要按时间戳配对图像、机器人状态与动作，保留相机和场景版本。同一条轨迹重渲染十个角度，得到的是十组观测，统计独立物理试次时仍然只算一次。</p>
-</section>
-<section id="feedback"><div class="kicker">05　/　失败反馈</div><h2>回到最早出现偏差的地方</h2>
-<p>回到开头那次偏离目标的放置。开发阶段，Harness 会按接触前、夹持中、释放后三个时段检查记录。哪一段最先出现偏差，决定了下一次试验先改什么。</p>
-<figure class="diagnosis" data-tabs>
-    <div class="options" role="tablist" aria-label="诊断示例"><button class="case-btn" type="button" role="tab" aria-controls="case-0" id="case-tab-0" aria-selected="true" tabindex="0">接触前就有偏差</button><button class="case-btn" type="button" role="tab" aria-controls="case-1" id="case-tab-1" aria-selected="false" tabindex="-1">夹紧后发生滑移</button><button class="case-btn" type="button" role="tab" aria-controls="case-2" id="case-tab-2" aria-selected="false" tabindex="-1">改变动作后恢复</button><button class="case-btn" type="button" role="tab" aria-controls="case-3" id="case-tab-3" aria-selected="false" tabindex="-1">观测不完整</button></div>
-    <div class="results"><div role="tabpanel" class="case-entry" tabindex="0" id="case-0" aria-labelledby="case-tab-0"><p>夹爪还没碰到物体，轮廓就与观测错开。</p><h3><svg viewBox="0 0 20 20" aria-hidden="true" class="arrow"><path d="M4 10h12m-5.5-5.5L16 10l-5.5 5.5" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>场景与标定</h3><p>先比对相机投影、物体初始位姿和支撑面高度。用独立参照点重新投影，确认偏差是否消失。</p></div><div role="tabpanel" class="case-entry" tabindex="0" id="case-1" aria-labelledby="case-tab-1"><p>接触前位置一致，夹住后物体相对夹爪滑动的距离不同。</p><h3><svg viewBox="0 0 20 20" aria-hidden="true" class="arrow"><path d="M4 10h12m-5.5-5.5L16 10l-5.5 5.5" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>接触物理</h3><p>先核对控制时钟和夹爪跟踪，再用独立动态记录约束接触参数。只有静态照片时，保留原值，标记缺少滑移试验。</p></div><div role="tabpanel" class="case-entry" tabindex="0" id="case-2" aria-labelledby="case-tab-2"><p>场景和接触已核验。两次试验在松手前完全相同，延后释放的那一次放稳了。</p><h3><svg viewBox="0 0 20 20" aria-hidden="true" class="arrow"><path d="M4 10h12m-5.5-5.5L16 10l-5.5 5.5" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>策略与恢复</h3><p>把延后释放作为候选策略，换初始位置重新执行完整动作。若引入新的碰撞、超限或阶段失败，保留原策略。</p></div><div role="tabpanel" class="case-entry" tabindex="0" id="case-3" aria-labelledby="case-tab-3"><p>只拍到放置后的结果，接触过程被遮挡，动作与图像也无法对时。</p><h3><svg viewBox="0 0 20 20" aria-hidden="true" class="arrow"><path d="M4 10h12m-5.5-5.5L16 10l-5.5 5.5" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>保留基线</h3><p>暂停自动修改。记录缺少的观测，优先补齐同步的关节、夹爪开度和物体运动数据，再判断原因。</p></div></div>
-    <figcaption>选择一种观测，查看 Harness 如何决定下一步。以上是反馈规则的示例。</figcaption></figure>
-<p>夹持中的滑移尤其容易误判。假如空载时，真实夹爪就比仿真晚半拍到达目标，改变摩擦系数也解释不了这段偏差。我们先排查时间同步和执行器跟踪，等空载动作对齐后，再用带载记录估计接触参数。</p>
-<p>如果试验显示延后松手能改善放置，下一步就锁定这版策略，用它没见过的初始条件，从头重跑到夹爪撤离。即使物体落点更准，只要多了一次不允许的碰撞，原策略就会保留。</p>
-<p>目前，视频观测、柔性接触和策略复验分别在独立试验中验证。把同一段新视频一路用于建场、训练和真机执行，仍需完成工位标定、实物参数辨识和独立部署验收。</p></section>
-</article>
+    <a class="plate" href="./figures/numerics.svg" data-label="接触求解器的优化位置" aria-label="查看大图 接触求解器的优化位置"><picture><img width="960" height="421" src="./figures/numerics.svg" alt="接触求解器的优化位置 — 图中列出四个可以独立检查的优化位置。实验结果按适用工况保存，生产基线单独管理。" loading="lazy"></picture></a>
+    <figcaption>图中列出四个可以独立检查的优化位置。实验结果按适用工况保存，生产基线单独管理。</figcaption></figure><p>柔性接触实验覆盖自适应时间步、确定性稀疏装配、接触感知预条件器和 GPU 常驻预条件共轭梯度法（PCG）。它们分别改变时间离散、计算次序、线性系统的收敛行为和设备同步成本。</p><p>一次线性求解更快，整段轨迹仍可能变慢或偏离。Agent 先比较残差和迭代，再核对相同时刻的顶点、接触与形变，最后比较整段耗时和重复性。只要物理偏差超出预设范围，或加速无法复现，就保留基线。</p></section><section id="rendering"><h2><span>05</span>共享轨迹，分开生成观测与数据</h2><p>物理求解保存带时间戳的刚体位姿、关节状态和接触记录。柔性对象还需要保留网格拓扑与各时刻的顶点。渲染器按这条时间轴读取几何，Blender Cycles 与 Omniverse RTX 可以对同一组受支持的场景和轨迹生成画面。</p><figure id="fig-5" class="inset">
+    <div class="legend"><span><i>FIG. 05</i>观测、动作与事件的时间对齐</span>
+      <a href="./figures/timeline.svg" class="zoom" aria-label="放大 观测、动作与事件的时间对齐"><svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 8V3h5m4 0h5v5M3 12v5h5m4 0h5v-5"/></svg>放大</a>
+      <a href="./figures/timeline.svg" download="Video2Sim2Real-timeline.svg" class="save" aria-label="下载 观测、动作与事件的时间对齐"><svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M10 2v10M6 8l4 4 4-4M3 12v5h14v-5"/></svg>SVG</a>
+    </div>
+    <a class="plate" href="./figures/timeline.svg" data-label="观测、动作与事件的时间对齐" aria-label="查看大图 观测、动作与事件的时间对齐"><picture><img width="960" height="402" src="./figures/timeline.svg" alt="观测、动作与事件的时间对齐 — 采样频率不同的信号按时间戳关联。虚线框标出缺失的图像，避免把邻近画面误当成当前观测。" loading="lazy"></picture></a>
+    <figcaption>采样频率不同的信号按时间戳关联。虚线框标出缺失的图像，避免把邻近画面误当成当前观测。</figcaption></figure><h3>一条轨迹可以生成多少数据？</h3><p>相机内外参、光照和曝光决定观测。改变机位可以生成新画面，改变碰撞边界或控制动作则需要重新求解。数据索引分别记录物理试次、相机和帧号，同一条轨迹的多个视角归入同一个数据划分，避免同一次运动同时出现在训练与评测中。</p><table><thead><tr><th scope="col">使用方向</th><th scope="col">数据组织</th><th scope="col">主要核验项</th></tr></thead><tbody><tr><th scope="row">智能体 / RUA</th><td>指令、可用工具、调用记录、返回值、失败和恢复事件</td><td>工具调用与环境结果是否可追溯，复验依据是否独立</td></tr><tr><th scope="row">VLA / 模仿学习</th><td>语言指令、多视角图像、机器人状态与动作片段</td><td>观测与动作的时间差、坐标系、单位和有效帧</td></tr><tr><th scope="row">世界模型 / WAM</th><td>历史观测、条件动作、未来观测和状态变化</td><td>因果顺序、时长、遮挡和缺测标记</td></tr><tr><th scope="row">强化学习</th><td>状态转移、动作、奖励、终止与截断标记</td><td>奖励来源、异常中止与试次边界</td></tr></tbody></table><p>这些是不同训练方向需要的字段。导出时还要核实当前试次实际记录了哪些信号。缺少相机标定、动作时间戳或工具结果时，对应的数据用途需要单独补验。</p></section><section id="feedback"><h2><span>06</span>从独立复验到真机反馈</h2><p>系统把开发数据和独立复验数据分开。Agent 可以用开发记录定位偏差并提出修改。提交复验前要固定候选版本、评价指标和初始条件。独立试验只负责判断候选能否保留。</p><figure id="fig-6" class="inset">
+    <div class="legend"><span><i>FIG. 06</i>开发反馈和独立复验</span>
+      <a href="./figures/review.svg" class="zoom" aria-label="放大 开发反馈和独立复验"><svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 8V3h5m4 0h5v5M3 12v5h5m4 0h5v-5"/></svg>放大</a>
+      <a href="./figures/review.svg" download="Video2Sim2Real-review.svg" class="save" aria-label="下载 开发反馈和独立复验"><svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M10 2v10M6 8l4 4 4-4M3 12v5h14v-5"/></svg>SVG</a>
+    </div>
+    <a class="plate" href="./figures/review.svg" data-label="开发反馈和独立复验" aria-label="查看大图 开发反馈和独立复验"><picture><img width="960" height="416" src="./figures/review.svg" alt="开发反馈和独立复验 — 上半部分比较冻结后的版本。下半部分只接收开发记录，避免用独立评测结果反复调参。" loading="lazy"></picture></a>
+    <figcaption>上半部分比较冻结后的版本。下半部分只接收开发记录，避免用独立评测结果反复调参。</figcaption></figure><h3>把偏差送回能解释它的模块</h3><p><strong>环境与几何。</strong> 接触前已经存在的投影误差或位置偏差，先回到相机、尺度、支撑面与基座安装关系。独立测点可以帮助区分坐标错误和资产形状错误。</p><p><strong>执行器与物性。</strong> 空载运动先检查指令时钟、关节跟踪和延迟。带载记录再用于辨识接触和材料参数。静态记录无法单独确定摩擦、阻尼或执行器动态。</p><p><strong>动作与策略。</strong> 几何和接触通过核验后，固定前半段历史，只改变待测动作或恢复条件。复验覆盖完整轨迹，也要检查新碰撞、超限、载荷峰值和阶段退步。</p><h3>从仿真到真机的边界</h3><p>部署前需要核对本体与工位版本、相机标定、控制接口、运动约束和现场授权。真机同步日志可作为下一轮开发输入。当前系统分别完成了观测处理、仿真求解和策略复验，尚未用同一段新视频验证从场景构建到真机执行的整条链路。</p></section></article>
 </div>
 </main>
-<footer><div><a class="brand" href="#top"><svg viewBox="0 0 40 40" fill="none" aria-hidden="true"><g stroke="currentColor" stroke-width="3"><path d="M3 13 20 3l17 10-17 10z"/><path d="M3 20l17 10 17-10M3 27l17 10 17-10"/></g></svg>Real2Sim2Real</a><span>封面使用项目机械臂模型渲染，正文素材均为仿真回放。</span>
-<a href="https://github.com/liudi159/real2sim2real-architecture">GitHub <svg viewBox="0 0 20 20" aria-hidden="true" class="arrow"><path d="M4 10h12m-5.5-5.5L16 10l-5.5 5.5" stroke="currentColor" stroke-width="1.5" fill="none"/></svg></a><a href="#top">回到顶部<svg viewBox="0 0 20 20" aria-hidden="true" class="arrow"><path d="M4 10h12m-5.5-5.5L16 10l-5.5 5.5" stroke="currentColor" stroke-width="1.5" fill="none"/></svg></a></div></footer>
-</body></html>
+<footer><div><a class="brand" href="#top"><svg viewBox="0 0 36 34" width="32" height="30" fill="currentColor" aria-hidden="true"><circle cx="18" cy="2" r="0.95"/><circle cx="13" cy="7" r="0.95"/><circle cx="18" cy="7" r="1.42"/><circle cx="23" cy="7" r="2.15"/><circle cx="8" cy="12" r="0.95"/><circle cx="13" cy="12" r="1.42"/><circle cx="18" cy="12" r="2.15"/><circle cx="23" cy="12" r="2.15"/><circle cx="28" cy="12" r="2.15"/><circle cx="3" cy="17" r="0.95"/><circle cx="8" cy="17" r="1.42"/><circle cx="13" cy="17" r="2.15"/><circle cx="18" cy="17" r="2.15"/><circle cx="23" cy="17" r="2.15"/><circle cx="28" cy="17" r="1.42"/><circle cx="33" cy="17" r="0.95"/><circle cx="8" cy="22" r="2.15"/><circle cx="13" cy="22" r="2.15"/><circle cx="18" cy="22" r="2.15"/><circle cx="23" cy="22" r="1.42"/><circle cx="28" cy="22" r="0.95"/><circle cx="13" cy="27" r="2.15"/><circle cx="18" cy="27" r="1.42"/><circle cx="23" cy="27" r="0.95"/><circle cx="18" cy="32" r="0.95"/></svg>Real2Sim2Real</a><a href="https://github.com/liudi159/real2sim2real-architecture">GitHub ↗</a><a href="#top">回到顶部 <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M10 18V3M4 9l6-6 6 6"/></svg></a></div></footer>
+<dialog aria-labelledby="viewtitle"><div class="toolbar"><span id="viewtitle"></span>
+<button type="button" data-size="-" aria-label="缩小">−</button>
+<button type="button" data-size="0" title="适应窗口">适应</button>
+<button type="button" data-size="+" aria-label="放大">+</button>
+<button type="button" data-close aria-label="关闭">×</button></div>
+<div class="canvas" tabindex="0"><img alt=""></div>
+</dialog>
+</body>
+</html>
