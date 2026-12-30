@@ -294,26 +294,44 @@ p code,td code{display:inline;color:var(--blue);font-size:.87em}
 @media(max-width:360px){.views{gap:10px}.views button{font-size:13px}.atlas .legend a svg{display:none}}
 @media print{#fig-0,#fig-1{display:block!important}.views,.physics-jump{display:none}.atlas .fig-name{display:flex!important}}
 @media(max-width:740px){#fig-5 .plate img{aspect-ratio:500/822}#fig-5 .art{max-width:465px;margin:auto}}
-#fig-4{margin:19px 0 0}
-#fig-4 table{margin:10px 0 0}
-#fig-4 tbody td{text-wrap:balance}
-#fig-4 th span{font-weight:550;letter-spacing:-.015em}
-#fig-4 th small{display:block;font-size:14px;font-weight:400;color:var(--gray);margin-top:2px}
-#fig-4 tbody td:last-child{color:var(--blue)}
-@media(min-width:741px){
- #fig-4 thead th{border-top-color:var(--line);width:22%}
- #fig-4 thead th:nth-child(2){width:26%}
- #fig-4 thead th:nth-child(3){width:36%}
- #fig-4 thead th:last-child{width:16%}
- #fig-4 tbody th,#fig-4 tbody td{vertical-align:middle;padding-block:19px}
- #fig-4 tbody th{font-size:17px}
-}
+#fig-4{margin:26px 0 0}
+.method-grid{display:grid;grid-template-columns:1fr 1fr;column-gap:6%;margin-top:22px}
+.method-group h3{display:flex;align-items:baseline;gap:13px;margin:0 0 10px;font-size:20px;font-weight:550}
+.method-group h3 span{font:14px var(--mono);color:var(--blue)}
+.method-group dl{margin:0}
+.method-group dt{border-top:1px solid var(--line);display:flex;align-items:baseline;gap:5px 11px;flex-wrap:wrap;padding:15px 0 0;line-height:1.45}
+.method-group dt b{font-size:19px;color:var(--ink);font-weight:550;letter-spacing:-.02em}
+.method-group dt span{font-size:14px;color:var(--gray)}
+.method-group dd{margin:6px 0 18px;line-height:1.65;font-size:16px;text-wrap:balance}
+.exchange{border-top:1px solid var(--line);display:grid;grid-template-columns:23% 30% 26% 21%;font-size:14px;color:var(--blue)}
+.exchange span{display:flex;align-items:center;gap:12px}
+.exchange i{font:normal 24px/2.25 Arial,sans-serif}
+#fig-4 .shared{margin:0;border-top:2px solid var(--blue);display:flex;align-items:baseline;column-gap:24px;row-gap:5px;flex-wrap:wrap;background:#f1f5fd;color:var(--ink);font-size:15px;line-height:1.65;padding:14px 19px}
+.shared b{font-size:18px;color:var(--blue);font-weight:550;letter-spacing:-.015em}
 @media(max-width:740px){
  #fig-4 .legend{margin-inline:0}
- #fig-4 th small{display:inline;font-size:13px;margin-left:10px}
- #fig-4 tbody td{display:grid;grid-template-columns:5em 1fr;column-gap:5px}
- #fig-4:lang(en) tbody td{grid-template-columns:6em 1fr}
- #fig-4 tbody td:before{margin:0}
- #fig-4 tbody th{color:var(--ink);padding:2px 0 9px}
- #fig-4 tbody tr{padding-block:16px}
+ .method-grid{grid-template-columns:1fr;gap:16px;margin-top:19px}
+ .method-group h3{font-size:18px;margin-bottom:8px}
+ .method-group dt{padding-top:12px}
+ .method-group dt b{font-size:17px}
+ .method-group dt span{font-size:13px}
+ .method-group dd{margin:5px 0 12px;font-size:15px}
+ .exchange{display:flex;align-items:center;justify-content:space-between;gap:2px 12px;flex-wrap:wrap;font-size:13px;padding:8px 0}
+ .exchange span{gap:5px}
+ .exchange i{font-size:18px;line-height:1.7}
+ #fig-4 .shared{padding:11px 14px;font-size:14px}
+ .shared b{font-size:16px}
+}
+@media print{.method-group dt,.method-group h3{break-after:avoid}}
+
+@media(min-width:741px) and (max-width:920px){.exchange span{gap:6px}.exchange{font-size:13px}}
+@media(min-width:741px){
+ @supports(grid-template-rows:subgrid){
+   .method-group{display:grid;grid-template-rows:subgrid;grid-row:span 5}
+   .method-group dl{display:contents}
+ }
+}
+@media(max-width:740px){
+ .exchange{display:grid;grid-template-columns:1fr 1fr;row-gap:0}
+ .exchange span:nth-child(2){grid-column:1;grid-row:2}
 }

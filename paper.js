@@ -150,13 +150,13 @@ const positions=[
   [215,323,144,62],[401,323,173,62],[621,323,156,62],[621,196,156,62],
   [215,422,144,62],[621,422,156,62],[827,323,153,62],[412,518,979,73],
   [32,635,258,69],[367,635,275,69],[719,635,281,69],[1077,635,269,69],
-  ...Array.from({length:4},(_,i)=>[1034,185+i*74,357,74])
+  ...Array.from({length:4},(_,i)=>[1034,177+Math.floor(i/2)*157+(i%2)*59,357,54])
 ]
 const narrow=[
   ...Array.from({length:10},(_,i)=>[12+233*(i%2),140+52*Math.floor(i/2),229,48]),
   [12,479,470,48],[15,810,464,89],
   ...Array.from({length:4},(_,i)=>[12,936+i*50,470,48]),
-  ...Array.from({length:4},(_,i)=>[12,578+i*42,470,42])
+  ...Array.from({length:4},(_,i)=>[12,579+i*40+(i>=2?9:0),470,39])
 ]
 function hit(container,caption,coords,mobile){
   const button=document.createElement('button')
@@ -172,7 +172,7 @@ function hit(container,caption,coords,mobile){
   return button
 }
 const summaryRows=all('.stage')
-const routes=all('#policy tbody tr')
+const methods=all('#policy dt')
 function reveal(i,trigger){
   if(trigger.getAttribute('aria-pressed')==='true'){hideDetails();return}
   all('.hit',overview).forEach(el=>el.setAttribute('aria-pressed',String(el===trigger)))
@@ -191,10 +191,10 @@ function reveal(i,trigger){
     link.textContent=lang('查看完整依赖 ↓','See dependencies ↓')
     link.href='#step'
   }else{
-    const row=routes[i-16]
-    $('b',panel).textContent=row.cells[0].firstElementChild.textContent
-    description.textContent=row.cells[2].textContent+lang('。','. ')
-    link.textContent=lang('查看四种模式 ↓','Compare all four modes ↓')
+    const method=methods[i-16]
+    $('b',panel).textContent=$('b',method).textContent
+    description.textContent=method.nextElementSibling.textContent
+    link.textContent=lang('策略生成与学习 ↓','Policy generation and learning ↓')
     link.href='#policy'
   }
   panel.hidden=false
@@ -206,7 +206,7 @@ function hideDetails(){
   if(active){active.setAttribute('aria-pressed','false');active.focus({preventScroll:true})}
 }
 positions.forEach((coords,i)=>{
-  const label=i<16?stages[i].textContent:routes[i-16].cells[0].firstElementChild.textContent
+  const label=i<16?stages[i].textContent:$('b',methods[i-16]).textContent
   const button=hit(overview,label,coords,narrow[i])
   button.setAttribute('aria-controls','reading')
   button.setAttribute('aria-pressed','false')
