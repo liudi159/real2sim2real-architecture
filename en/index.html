@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>From demonstrations to testable robot policies · Real2Sim2Real</title>
+<meta name="description" content="How a coding agent builds a scene, tests contact and uses failures to refine a policy in Real2Sim2Real.">
+<meta property="og:title" content="Real2Sim2Real · System architecture">
+<meta property="og:description" content="How a coding agent builds a scene, tests contact and uses failures to refine a policy in Real2Sim2Real.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://liudi159.github.io/real2sim2real-architecture/en/">
+<meta property="og:image" content="https://liudi159.github.io/real2sim2real-architecture/media/station.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://liudi159.github.io/real2sim2real-architecture/en/">
+<link rel="alternate" hreflang="zh-CN" href="https://liudi159.github.io/real2sim2real-architecture/">
+<link rel="alternate" hreflang="en" href="https://liudi159.github.io/real2sim2real-architecture/en/">
+<link rel="icon" href="../mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../design.css">
+<script defer src="../interact.js"></script>
+</head>
+<body id="top">
+<a class="skip" href="#architecture">Skip to article</a>
+<header>
+ <div class="bar">
+ <a class="brand" href="#top"><svg viewBox="0 0 40 40" fill="none" aria-hidden="true"><g stroke="currentColor" stroke-width="3"><path d="M3 13 20 3l17 10-17 10z"/><path d="M3 20l17 10 17-10M3 27l17 10 17-10"/></g></svg>Real2Sim2Real</a>
+ <nav aria-label="Navigation">
+ <a href="#architecture">Architecture</a><a href="#replay">Replay</a><a href="#feedback">Feedback</a>
+ <a href="../" hreflang="zh-CN" lang="zh-CN" class="switch">中文</a>
+ </nav></div>
+</header>
+<main>
+<div class="hero">
+ <div class="visual">
+ <img src="../media/elevation.webp" width="2660" height="1383" fetchpriority="high" alt="Rendered PIPER arm above a cylindrical part">
+ <img src="../media/detail.webp" width="2660" height="1383" alt="Close-up of the gripper from above" aria-hidden="true">
+ </div>
+ <div class="cover">
+ <div class="eyebrow">SYSTEM ARCHITECTURE</div>
+ <h1>From demonstrations<br>to testable robot policies</h1>
+ <p>How a coding agent builds a scene, tests contact and uses failures to refine a policy in Real2Sim2Real.</p>
+ <a class="read" href="#architecture">Read the article<svg viewBox="0 0 20 20" aria-hidden="true" class="arrow"><path d="M4 10h12m-5.5-5.5L16 10l-5.5 5.5" stroke="currentColor" stroke-width="1.5" fill="none"/></svg></a>
+ </div>
+ <div class="views" role="group" aria-label="Cover view">
+ <button type="button" aria-pressed="true">Full arm</button><button type="button" aria-pressed="false">Detail</button>
+ </div>
+</div>
+<div class="layout">
+<aside><nav aria-label="Contents"><span>Contents</span><a href="#architecture"><small>01</small>Architecture</a><a href="#scene"><small>02</small>Reconstruction</a><a href="#physics"><small>03</small>Physics and policies</a><a href="#rendering"><small>04</small>Rendering and data</a><a href="#feedback"><small>05</small>Feedback</a></nav></aside>
+<article>
+<p class="lead">The fingers open and the part lands a few millimetres off target. Did the camera misplace it? Did it slip in the gripper? Or did the robot let go too early?</p>
+<p>The final frame looks much the same in all three cases. We built Real2Sim2Real to rewind an interaction to the first discrepancy, change one condition and try again.</p>
+<section id="architecture"><div class="kicker">01　/　Architecture</div><h2>Who proposes a change, and who tests it?</h2>
+<p>A <strong>coding agent</strong> proposes a change based on the failure record. It might revise collision geometry, refit friction for two materials or rewrite a release condition. The <strong>Harness</strong> runs the tools, executes the simulation and checks whether the change qualifies. A versioned request interface lets different language models use the same checks.</p>
+<p>Six modules describe how data moves through the system. Select a module to see its inputs and outputs.</p>
+<figure class="chart" data-tabs>
+    <div class="paper">
+    <div class="ruler"><span>Coding Agent</span><i></i><span>Harness</span></div>
+    <div class="branches" role="tablist" aria-label="System modules">
+    <svg class="fork" viewBox="0 0 42 120" preserveAspectRatio="none" aria-hidden="true"><g stroke="currentColor" stroke-width="1.3" fill="none"><path d="M0 60H17V6h22M17 60v54h22M33 1l6 5-6 5m0 98 6 5-6 5" vector-effect="non-scaling-stroke"/></g></svg>
+    <button class="mod-btn" type="button" role="tab" aria-controls="mod-0" id="mod-tab-0" aria-selected="true" tabindex="0"><small>01</small><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" aria-hidden="true"><path d="M5 17V8h10m18 0h10v9M5 31v9h10m18 0h10v-9"/><circle cx="24" cy="24" r="11"/><circle class="hi" cx="24" cy="24" r="4"/></svg><span>Observation</span></button><button class="mod-btn" type="button" role="tab" aria-controls="mod-1" id="mod-tab-1" aria-selected="false" tabindex="-1"><small>02</small><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" aria-hidden="true"><path d="m24 4 17 10v20L24 44 7 34V14zM7 14l17 10 17-10M24 24v20"/><path class="hi" d="m7 34 17-10 17 10M24 24V4" stroke-dasharray="2 4"/></svg><span>Assets</span></button><button class="mod-btn" type="button" role="tab" aria-controls="mod-2" id="mod-tab-2" aria-selected="false" tabindex="-1"><small>03</small><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" aria-hidden="true"><path d="M7 41h18m-15 0 2-7m8-1 2 8M10 26l7-15m3 16 4-10m2-10 12 9m-12 0 6 5"/><circle cx="15" cy="30" r="5.5"/><circle cx="22" cy="11" r="5"/><circle cx="36" cy="20" r="4.3"/><path class="hi" d="M36 25v5m-6 5v-5h12v5"/></svg><span>Embodiment</span></button><button class="mod-btn" type="button" role="tab" aria-controls="mod-3" id="mod-tab-3" aria-selected="false" tabindex="-1"><small>04</small><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" aria-hidden="true"><rect x="6" y="8" width="36" height="31" rx="3"/><path d="M6 16h36M11 12h1m4 0h1"/><path class="hi" d="m21 22 9 5.5-9 5.5z"/></svg><span>Simulation</span></button><button class="mod-btn" type="button" role="tab" aria-controls="mod-4" id="mod-tab-4" aria-selected="false" tabindex="-1"><small>05</small><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" aria-hidden="true"><path d="M4 26h9l5-16 9 28 5-17 3 5h9"/><path class="hi" d="M5 39h38" stroke-dasharray="3 4"/></svg><span>Verification</span></button><button class="mod-btn" type="button" role="tab" aria-controls="mod-5" id="mod-tab-5" aria-selected="false" tabindex="-1"><small>06</small><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" aria-hidden="true"><path d="M8 29l16 9 16-9M8 35l16 9 16-9M4 17 24 5l20 12-20 12z"/><path class="hi" d="m18 17 6-4 6 4-6 4z"/></svg><span>Render & review</span></button>
+    </div>
+    <div class="backline"><i></i><span>Re-test</span></div>
+    </div>
+    <div class="mod-entries"><div role="tabpanel" class="mod-entry" tabindex="0" id="mod-0" aria-labelledby="mod-tab-0"><h3><span>01</span> Observation</h3><p>Identify the target by checking timestamps, object masks, relative motion and depth. Flag frames where the target is ambiguous.</p>
+        <div class="ends"><div><b>Input</b>Task, video and camera information</div><div><b>Output</b>Tracks, masks and scale references</div></div>
+        <div class="impl"><b>Stages</b><code>observe · depth · masks</code></div></div><div role="tabpanel" class="mod-entry" tabindex="0" id="mod-1" aria-labelledby="mod-tab-1"><h3><span>02</span> Assets</h3><p>Check the units and axes of an existing model. Where one is missing, choose a parametric fit, multi-view reconstruction or a deformable model.</p>
+        <div class="ends"><div><b>Input</b>Observations, dimensions or CAD</div><div><b>Output</b>Surfaces, collision shapes and material parameters</div></div>
+        <div class="impl"><b>Stages</b><code>environment · assets · estimate_properties · properties · author</code></div></div><div role="tabpanel" class="mod-entry" tabindex="0" id="mod-2" aria-labelledby="mod-tab-2"><h3><span>03</span> Embodiment</h3><p>Transform each goal into the robot base frame. Check the gripper pose with forward kinematics, then verify travel, reach and intended contacts.</p>
+        <div class="ends"><div><b>Input</b>Robot model, calibration and target path</div><div><b>Output</b>Assembled scene and end-effector targets</div></div>
+        <div class="impl"><b>Stages</b><code>motion · contacts · scene</code></div></div><div role="tabpanel" class="mod-entry" tabindex="0" id="mod-3" aria-labelledby="mod-tab-3"><h3><span>04</span> Simulation</h3><p>Select a policy from the goal and available data. Execute in an isolated simulation and record time-stamped actions, states and contacts.</p>
+        <div class="ends"><div><b>Input</b>Scene, control interface, policy and initial state</div><div><b>Output</b>Time-stamped simulation trajectory</div></div>
+        <div class="impl"><b>Stages</b><code>physics</code></div></div><div role="tabpanel" class="mod-entry" tabindex="0" id="mod-4" aria-labelledby="mod-tab-4"><h3><span>05</span> Verification</h3><p>Check motion before and after contact, penetration and stability after release. Fit on development data and freeze the candidate before independent tests.</p>
+        <div class="ends"><div><b>Input</b>Trace, criteria and available references</div><div><b>Output</b>Decision and supporting evidence</div></div>
+        <div class="impl"><b>Stages</b><code>verify</code></div></div><div role="tabpanel" class="mod-entry" tabindex="0" id="mod-5" aria-labelledby="mod-tab-5"><h3><span>06</span> Render & review</h3><p>Render new views of a saved trajectory. Align cameras, images, states and actions by time. Export reviewed data or return a failure to the relevant module.</p>
+        <div class="ends"><div><b>Input</b>Geometry, trajectory, cameras and checks</div><div><b>Output</b>Multi-view replay, data and review records</div></div>
+        <div class="impl"><b>Stages</b><code>plates · render · feedback</code></div></div></div></figure>
+<p>The pipeline has 16 execution stages. Before reusing a result, the Harness checks an input fingerprint and the contents of the saved files. A lighting change can reuse a verified trajectory. A change to the finger collision shape requires a new contact solve and trajectory.</p>
+</section>
+<section id="scene"><div class="kicker">02　/　Reconstruction</div><h2>Finding the object that actually moved</h2>
+<p>In a tabletop pushing video, a printed T on the table had the same shape as the wooden block. A search by appearance ranked the printed target first.</p>
+<p>For this demonstration we knew to track the first object that moved. After compensating for camera motion, the system compared movement relative to the table over two time windows. That singled out the block. If two candidates start moving together, selection pauses for confirmation.</p>
+<p>For a part with CAD, the next checks are units and axes. Without CAD, a regular shape can be fitted to dimensions and a complex surface reconstructed from several views. The renderer owns the tabletop finish. The collision model owns its height. Changing the finish leaves the grasp height intact.</p>
+</section>
+<section id="physics"><div class="kicker">03　/　Physics and policies</div><h2>Making contact replayable</h2>
+<p>Consider a parallel gripper squeezing a soft block. We express the goal in the base frame, check joint limits and finger travel, then send controls to the simulation. The camera sees the fingers approach. The solver also records the changing shape between them.</p>
+<figure class="replay" id="replay">
+    <div class="film">
+    <video muted loop playsinline controls preload="metadata" width="1920" height="540" poster="../media/contact.jpg" src="../media/contact.mp4" aria-label="Two views of simulated soft-block compression"></video>
+    <div class="labels"><span>Contact view</span><span>Wrist view</span></div>
+    <div class="transport" hidden>
+    <button type="button" data-play="Play" data-pause="Pause" aria-label="Play">
+    <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path class="play" d="M5 2l13 8-13 8z"/><path class="pause" d="M4 3h4v14H4zm8 0h4v14h-4z"/></svg></button>
+    <input type="range" min="1" max="61" value="1" aria-label="Select frame">
+    <output>01 / 61</output><button type="button" id="speed" title="Change speed">0.5×</button></div>
+    </div>
+    <figcaption>One simulation, two views. Scrub through compression, hold and release. The right view comes from a virtual wrist camera.</figcaption>
+    </figure>
+<h3>Choosing a solver</h3>
+<p>For rigid-body tests, MuJoCo provides a baseline, Newton XPBD supports GPU batches, and PhysX in Isaac Sim can check the target platform. In the clip, StiffGIPC solves contact between rigid fingers and a deformable mesh in one system. Each contact pair has one solver.</p>
+<h3>Choosing a policy</h3>
+<p>A reference path and known kinematics support a scripted policy. With callable skills and recovery monitoring, the agent can sequence those skills. ACT needs paired demonstrations. PPO needs an interactive simulator, a reward and a rollout budget. The Harness reports missing inputs and evaluates only runs that actually took place.</p>
+</section>
+<section id="rendering"><div class="kicker">04　/　Rendering and data</div><h2>One trajectory, multiple views</h2>
+<p>After a solve, the system stores rigid poses and deformable vertices over time. A renderer reads that timeline to switch cameras or lighting. In this separate grasp test, move the divider across the fingertip to see how shadows and reflections change.</p>
+<figure class="compare">
+    <div class="slider">
+     <img loading="lazy" src="../media/rtx.jpg" width="960" height="720" alt="Grasp rendered in RTX">
+     <img loading="lazy" src="../media/cycles.jpg" width="960" height="720" alt="Same frame in Cycles">
+     <div class="labels"><span>Blender Cycles</span><span>Omniverse RTX</span></div>
+     <div class="handle" aria-hidden="true"><span><svg viewBox="0 0 20 20" aria-hidden="true" class="arrow"><path d="M4 10h12m-5.5-5.5L16 10l-5.5 5.5" stroke="currentColor" stroke-width="1.5" fill="none"/></svg><svg viewBox="0 0 20 20" aria-hidden="true" class="arrow"><path d="M4 10h12m-5.5-5.5L16 10l-5.5 5.5" stroke="currentColor" stroke-width="1.5" fill="none"/></svg></span></div>
+     <input type="range" min="0" max="100" value="49" aria-label="Drag to compare renderers">
+    </div>
+    <figcaption>Drag to compare frame 5,650 from the same trajectory. Both renders use a diagnostic camera for this comparison.</figcaption>
+    </figure>
+<p>In this frame the target centre fell outside all three original simulated views. The Harness blocked the original render request. A separate camera let us compare the renderers and inspect the grasp. The original camera extrinsics still need an independent check.</p>
+<p>For policy learning we pair images with robot states and actions by timestamp, keeping camera and scene versions. Rendering a run from ten angles yields ten observation streams. It still counts as one independent physical trial.</p>
+</section>
+<section id="feedback"><div class="kicker">05　/　Feedback</div><h2>Back to the first discrepancy</h2>
+<p>Return to the misplaced part. During development, the Harness examines the approach, the grasp and the release. The earliest discrepancy guides the next experiment.</p>
+<figure class="diagnosis" data-tabs>
+    <div class="options" role="tablist" aria-label="Diagnostic examples"><button class="case-btn" type="button" role="tab" aria-controls="case-0" id="case-tab-0" aria-selected="true" tabindex="0">Before contact</button><button class="case-btn" type="button" role="tab" aria-controls="case-1" id="case-tab-1" aria-selected="false" tabindex="-1">During contact</button><button class="case-btn" type="button" role="tab" aria-controls="case-2" id="case-tab-2" aria-selected="false" tabindex="-1">After an intervention</button><button class="case-btn" type="button" role="tab" aria-controls="case-3" id="case-tab-3" aria-selected="false" tabindex="-1">Missing evidence</button></div>
+    <div class="results"><div role="tabpanel" class="case-entry" tabindex="0" id="case-0" aria-labelledby="case-tab-0"><p>The object outline is already offset before the fingers touch it.</p><h3><svg viewBox="0 0 20 20" aria-hidden="true" class="arrow"><path d="M4 10h12m-5.5-5.5L16 10l-5.5 5.5" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>Scene and calibration</h3><p>Check camera projection, initial object pose and support height. Reproject independent landmarks to see whether the offset disappears.</p></div><div role="tabpanel" class="case-entry" tabindex="0" id="case-1" aria-labelledby="case-tab-1"><p>The pose matches before contact, but the object slips a different distance relative to the fingers.</p><h3><svg viewBox="0 0 20 20" aria-hidden="true" class="arrow"><path d="M4 10h12m-5.5-5.5L16 10l-5.5 5.5" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>Contact physics</h3><p>Check clocks and finger tracking first. Constrain contact parameters with independent motion records. With only stills, keep the baseline and request a slip test.</p></div><div role="tabpanel" class="case-entry" tabindex="0" id="case-2" aria-labelledby="case-tab-2"><p>Geometry and contact have passed their checks. Two trials share the same history up to release. The later release leaves the object stable.</p><h3><svg viewBox="0 0 20 20" aria-hidden="true" class="arrow"><path d="M4 10h12m-5.5-5.5L16 10l-5.5 5.5" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>Policy and recovery</h3><p>Test the later release over complete runs from new initial positions. Keep the baseline if the candidate introduces a collision, limit violation or new stage failure.</p></div><div role="tabpanel" class="case-entry" tabindex="0" id="case-3" aria-labelledby="case-tab-3"><p>The final placement is visible, but contact is occluded and commands cannot be synchronized with the video.</p><h3><svg viewBox="0 0 20 20" aria-hidden="true" class="arrow"><path d="M4 10h12m-5.5-5.5L16 10l-5.5 5.5" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>Retain the baseline</h3><p>Pause automatic changes. Request synchronized joints, gripper aperture and object motion before assigning a cause.</p></div></div>
+    <figcaption>Select an observation to see the next step. These examples illustrate the routing rules.</figcaption></figure>
+<p>Slip is particularly easy to misdiagnose. If the real gripper already lags in free space, friction at the object cannot explain the delay. We check time alignment and actuator tracking first. Only after free motion agrees can loaded trials constrain contact parameters.</p>
+<p>Suppose a later release rescued one placement. We freeze the candidate and rerun the whole motion, through withdrawal, under held-out starting conditions. A new prohibited collision is enough to keep the original policy, even if the final placement is more accurate.</p>
+<p>We have tested video observation, deformable contact and policy review in separate experiments. Taking a single new video through reconstruction, training and hardware execution still requires station calibration, measured physical parameters and independent deployment checks.</p></section>
+</article>
+</div>
+</main>
+<footer><div><a class="brand" href="#top"><svg viewBox="0 0 40 40" fill="none" aria-hidden="true"><g stroke="currentColor" stroke-width="3"><path d="M3 13 20 3l17 10-17 10z"/><path d="M3 20l17 10 17-10M3 27l17 10 17-10"/></g></svg>Real2Sim2Real</a><span>The cover uses the project’s arm model. All examples are simulation replays.</span>
+<a href="https://github.com/liudi159/real2sim2real-architecture">GitHub <svg viewBox="0 0 20 20" aria-hidden="true" class="arrow"><path d="M4 10h12m-5.5-5.5L16 10l-5.5 5.5" stroke="currentColor" stroke-width="1.5" fill="none"/></svg></a><a href="#top">Top<svg viewBox="0 0 20 20" aria-hidden="true" class="arrow"><path d="M4 10h12m-5.5-5.5L16 10l-5.5 5.5" stroke="currentColor" stroke-width="1.5" fill="none"/></svg></a></div></footer>
+</body></html>
