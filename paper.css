@@ -298,3 +298,26 @@ p code,td code{display:inline;color:var(--blue);font-size:.87em}
  .atlas .legend{gap:10px}
 }
 @media print{.art .hit,#reading,.legend .use{display:none!important}}
+
+[hidden]{display:none!important}
+.views{display:flex;align-items:center;gap:25px;flex:1}
+.views button{font-size:16px;color:var(--gray);padding:9px 0 10px;border-bottom:2px solid transparent}
+.views button[aria-pressed=true]{font-weight:550;color:var(--blue);border-color:var(--blue)}
+.views button:hover{color:var(--blue)}
+.atlas .legend:has(.views:not([hidden])){border-color:var(--line);padding-top:0;margin-bottom:13px}
+.atlas .art{position:relative}
+.physics-jump{position:absolute;inset:53.73% 1.11% auto 1%;height:27%;cursor:pointer}
+.physics-jump:hover,.physics-jump:focus-visible{outline:1px solid var(--blue);background-color:#21499e08}
+.article-link,article p a{color:var(--blue);text-decoration:underline;text-underline-offset:.2em}
+#fig-0 img{aspect-ratio:1440/737}
+@media(max-width:740px){
+ #fig-0 img{aspect-ratio:500/1146}
+ .physics-jump{inset:51.8% 1% auto;height:34.9%}
+ .views{gap:15px}
+ .views button{font-size:14px}
+ .atlas .legend:has(.views:not([hidden])){gap:10px;margin-bottom:7px}
+ .atlas .legend a{font-size:12px;gap:4px}
+}
+@media(max-width:360px){.views{gap:10px}.views button{font-size:13px}.atlas .legend a svg{display:none}}
+@media print{#fig-0,#fig-1{display:block!important}.views,.physics-jump{display:none}.atlas .fig-name{display:flex!important}}
+@media(max-width:740px){#fig-5 .plate img{aspect-ratio:500/822}#fig-5 .art{max-width:465px;margin:auto}}

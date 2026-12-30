@@ -28,7 +28,7 @@ function updateNav() {
   current=index
   for (const link of links) link.removeAttribute('aria-current')
   links[index].setAttribute('aria-current','location')
-  $('.lng').hash= index ? links[index].hash : ''
+  $('.lng').hash= index ? links[index].hash : (location.hash==='#fig-1'?'fig-1':'')
 }
 window.addEventListener('scroll',updateNav,{passive:true})
 window.addEventListener('resize',updateNav)
@@ -272,3 +272,37 @@ document.addEventListener('keydown',e=>{
   if(e.key==='Escape'&&!viewer.open&&!panel.hidden && $('#fig-1').contains(document.activeElement))hideDetails()
 })
 inspect()
+
+
+// The overview and the execution graph have separate shareable links.
+const panels=all('#overview .atlas')
+const showFigure=(id,refocus=false)=>{
+  panels.forEach((el,i)=>{
+    el.hidden=i!==id
+    $('.fig-name',el).hidden=true
+    $('.views',el).hidden=false
+  })
+  const active=panels[id]
+  if(refocus)$('[aria-pressed=true]',active).focus({preventScroll:true})
+  if(current===0)$('.lng').hash=id?'fig-1':''
+}
+function syncFigure(){
+  if(['','#overview','#top','#fig-0','#fig-1'].includes(location.hash)||!$('.views:not([hidden])'))showFigure(location.hash==='#fig-1'?1:0)
+}
+for(const button of all('button[data-figure]')){
+  button.onclick=()=>{
+    const id=Number(button.dataset.figure)
+    const next=id?'#fig-1':'#overview'
+    if(location.hash!==next)history.pushState(null,'',next)
+    showFigure(id,true)
+  }
+}
+document.addEventListener('click',e=>{
+  const a=e.target.closest('a[href^="#"]')
+  if(a&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&!e.altKey){
+    if(a.hash==='#fig-1')showFigure(1)
+    if(['#top','#overview','#fig-0'].includes(a.hash))showFigure(0)
+  }
+})
+window.addEventListener('hashchange',syncFigure)
+syncFigure()
